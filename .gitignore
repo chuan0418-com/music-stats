@@ -1,0 +1,10 @@
+node_modules/
+.wrangler/
+# 個人匯出檔，千萬別進版控
+*.zip
+*.tgz
+Streaming_History_*.json
+StreamingHistory*.json
+endsong*.json
+watch-history.*
+search-history.*

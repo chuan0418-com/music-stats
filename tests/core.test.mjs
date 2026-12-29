@@ -1,0 +1,41 @@
+// 執行：node --test tests/core.test.mjs
+import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs'; import zlib from 'node:zlib';
+globalThis.self = globalThis;
+for (const f of ['t2s', 'core', 'engine', 'sample']) (0, eval)(fs.readFileSync(new URL(`../public/${f}.js`, import.meta.url), 'utf8'));
+const S = (ts, n, a, ms) => ({ ts, ms_played: ms, master_metadata_track_name: n, master_metadata_album_artist_name: a, spotify_track_uri: 'u:' + n });
+const Y = (time, title, ch, id, header = 'YouTube') => ({ header, title: 'Watched ' + title, titleUrl: 'https://www.youtube.com/watch?v=' + id, subtitles: [{ name: ch }], time });
+const sp = (r) => Core.parse(JSON.stringify(r), 'spotify'), yt = (r) => Core.parse(JSON.stringify(r), 'youtube');
+
+test('MV、Topic、Spotify 合併，並取最早的一次', () => {
+  const d = Core.build([...sp([S('2022-04-22T10:00:00Z', '夜裡的歌', '測試歌手', 200000)]), ...yt([Y('2021-10-03T13:33:55Z', '測試歌手【夜里的歌】Official Music Video', '測試歌手頻道', 'aaaaaaaaaaa'), Y('2023-01-01T00:00:00Z', '夜裡的歌', '測試歌手 - Topic', 'bbbbbbbbbbb', 'YouTube Music')])]);
+  assert.equal(d.songs.length, 1); assert.equal(d.songs[0].first, Date.parse('2021-10-03T13:33:55Z')); assert.equal(d.songs[0].on, 'Y'); assert.deepEqual(d.songs[0].n, [1, 1, 1]);
+});
+test('伴奏版不合併，olive 不會被當成 live', () => {
+  const d = Core.build(yt([Y('2022-01-01T00:00:00Z', '夜裡的歌', '歌手 - Topic', 'aaaaaaaaaaa', 'YouTube Music'), Y('2022-01-02T00:00:00Z', '夜裡的歌（伴奏）', '歌手', 'bbbbbbbbbbb', 'YouTube Music')]));
+  assert.equal(d.songs.length, 2); assert.equal(Core.variant('Olive discovery'), Core.variant('x')); assert.notEqual(Core.variant('x (Live)'), Core.variant('x'));
+});
+test('Spotify 未滿 30 秒不算，一般影片不算歌', () => {
+  const d = Core.build([...sp([S('2022-01-01T00:00:00Z', 'A song', 'B', 29999)]), ...yt([Y('2022-01-01T00:00:00Z', '開箱新手機', '科技頻道', 'ccccccccccc')])]);
+  assert.equal(d.songs.length, 0);
+});
+test('新舊匯出與基本版重疊時不重複計算，循環播放要保留', () => {
+  const full = sp([S('2022-09-17T04:54:29Z', 'X', 'Y', 200000), S('2022-09-17T04:54:28Z', 'X', 'Y', 200000), S('2022-09-17T04:57:49Z', 'X', 'Y', 200000)]);
+  const basic = Core.parse(JSON.stringify([{ endTime: '2022-09-17 04:54', artistName: 'Y', trackName: 'X', msPlayed: 200000 }, { endTime: '2022-09-18 04:54', artistName: 'Y', trackName: 'X', msPlayed: 200000 }]), 'spotify-basic');
+  assert.equal(Core.dedupe([...full, ...basic]).length, 3);
+});
+test('各語系日期', () => {
+  const at = (...a) => new Date(...a).getTime();
+  assert.equal(Core.parseDate('2026年12月23日 凌晨12:33:17 CST'), at(2026, 11, 23, 0, 33, 17)); assert.equal(Core.parseDate('2021年8月9日 晚上10:55:33 CST'), at(2021, 7, 9, 22, 55, 33));
+  assert.equal(Core.parseDate('2021年8月9日 中午12:05:00 CST'), at(2021, 7, 9, 12, 5)); assert.equal(Core.parseDate('Dec 23, 2026, 12:33:17\u202fAM CST'), at(2026, 11, 23, 0, 33, 17));
+  assert.equal(Core.parseDate('23 Dec 2026, 14:33:17 GMT'), at(2026, 11, 23, 14, 33, 17)); assert.equal(Core.parseDate('2026/12/23 5:33:17 JST'), at(2026, 11, 23, 5, 33, 17));
+});
+test('HTML 匯出', () => {
+  const p = Core.parse('<html><div class="outer-cell x"><p class="mdl-typography--title">YouTube Music<br></p><div class="content-cell mdl-typography--body-1">Watched <a href="https://music.youtube.com/watch?v=aaaaaaaaaaa">A &amp; B</a><br><a href="https://www.youtube.com/channel/UC1">C - Topic</a><br>2022年1月2日 下午3:04:05 CST<br></div></div></html>', 'youtube');
+  assert.equal(p.length, 1); assert.equal(p[0].n, 'A & B'); assert.equal(p[0].p, 'M'); assert.equal(p[0].t, new Date(2022, 0, 2, 15, 4, 5).getTime());
+});
+test('錯誤檔案有說明', async () => {
+  let r; const h = Engine.create((m) => { if (m.type === 'result') r = m; });
+  await h({ type: 'add', files: [new File(['hello'], 'a.txt'), new File([zlib.gzipSync('x')], 'a.tgz'), new File([new Uint8Array([0x50, 0x4b, 3, 4, 0])], 'b.zip')] });
+  assert.equal(r.report.length, 3); assert.ok(r.report.every((x) => x.error)); assert.equal(r.data, null);
+});
+test('範例資料可以建立', () => { const d = Core.build(makeSample()); assert.ok(d.songs.length >= 12); });

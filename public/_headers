@@ -1,0 +1,9 @@
+/*
+  Content-Security-Policy: default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data: https://i.ytimg.com https://i.scdn.co https://*.spotifycdn.com; connect-src https://open.spotify.com https://i.ytimg.com https://i.scdn.co https://*.spotifycdn.com; form-action 'none'; base-uri 'none'; frame-ancestors 'none'
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+# 讀匯出檔的背景程式：完全不能連網
+/worker.js
+  Content-Security-Policy: default-src 'none'; script-src 'self'; connect-src 'none'

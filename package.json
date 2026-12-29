@@ -1,0 +1,10 @@
+{
+  "name": "music-stats",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "npx wrangler pages dev public",
+    "test": "node --test tests/core.test.mjs",
+    "deploy": "npx wrangler pages deploy public --project-name music-stats"
+  }
+}

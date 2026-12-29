@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>初聽｜查詢第一次聽到每首歌的時間</title>
+<meta name="description" content="匯入 Spotify 與 YouTube Music 的播放紀錄，查詢第一次聽到每首歌的時間，並產生年度回顧。檔案僅在瀏覽器中處理。">
+<meta name="theme-color" content="#f36c21">
+<meta property="og:title" content="初聽｜查詢第一次聽到每首歌的時間">
+<meta property="og:description" content="匯入 Spotify 與 YouTube Music 的播放紀錄，查詢第一次聽到每首歌的時間。">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到內容</a>
+<header class="top">
+  <a class="logo" href="#home">初聽</a>
+  <nav aria-label="主選單">
+    <a href="#guide">匯出教學</a>
+    <a href="#songs" data-need-data hidden>歌曲紀錄</a>
+    <a href="#recap" data-need-data hidden>年度回顧</a>
+  </nav>
+</header>
+
+<main id="main" tabindex="-1">
+<section id="v-home" class="view">
+  <div class="hero">
+    <div class="hero-in">
+      <div>
+        <h1><span class="nb">查詢第一次</span><span class="nb">聽到每首歌的時間</span></h1>
+        <p class="lead">匯入 Spotify 與 YouTube Music 的播放紀錄，合併查詢歌曲、統計與年度回顧。</p>
+        <label class="drop" id="drop">
+          <input type="file" id="file" multiple accept=".zip,.json,.html,application/zip,application/json,text/html">
+          <strong>選擇檔案或拖曳至此</strong>
+          <span>支援 ZIP、JSON、HTML，可一次選擇多個檔案</span>
+        </label>
+        <p class="status" id="status" role="status" aria-live="polite"></p>
+        <ul class="report" id="report"></ul>
+        <div class="row">
+          <button type="button" class="btn dark" id="try">使用範例資料</button>
+          <a class="btn line" href="#guide">如何取得檔案</a>
+        </div>
+      </div>
+      <div class="fan" role="img" aria-label="三張範例卡片，內容為歌名與第一次聽到的日期"><div class="ticket"></div><div class="ticket"></div><div class="ticket"></div></div>
+    </div>
+    <svg class="scene" viewBox="0 0 1440 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <circle cx="1080" cy="150" r="92" fill="#ffd24a"/>
+      <path d="M0 190 150 96l120 66 170-118 190 126 150-70 210 96 190-84 260 92v106H0z" fill="#d94f17"/>
+      <path d="M0 214 210 150l190 58 230-74 220 76 250-52 340 62v66H0z" fill="#a33414"/>
+      <path d="M0 206h1440v60H0z" fill="#17539b"/>
+      <path d="M980 214h200M1010 224h140M1040 235h84M120 222h90M330 234h120M640 220h70M760 238h110M1290 228h90" stroke="#8ecbe8" stroke-width="4" stroke-linecap="round"/>
+      <path d="M0 262h1440v38H0z" fill="#1b1512"/>
+      <path d="M0 257h1440" stroke="#1b1512" stroke-width="4"/>
+      <path d="M90 258V128h56M450 258V128h56M810 258V128h56M1170 258V128h56M0 136c60 8 90 8 146 0 120 14 240 14 360 0 120 14 240 14 360 0 120 14 240 14 360 0 80 10 150 10 214 2" fill="none" stroke="#1b1512" stroke-width="4"/>
+      <g class="train">
+        <g id="car"><rect x="470" y="168" width="236" height="80" rx="10" fill="#fff"/><path d="M470 214h236v16H470z" fill="#17539b"/><path d="M488 182h38v26h-38zM536 182h38v26h-38zM602 182h38v26h-38zM650 182h38v26h-38z" fill="#ffd24a"/><path d="M580 178h16v66h-16z" fill="#d9d1cb"/><circle cx="514" cy="250" r="9" fill="#1b1512"/><circle cx="542" cy="250" r="9" fill="#1b1512"/><circle cx="634" cy="250" r="9" fill="#1b1512"/><circle cx="662" cy="250" r="9" fill="#1b1512"/></g>
+        <use href="#car" x="244"/>
+        <path d="M958 168h150c46 0 74 36 80 72 1 5-3 8-8 8H958z" fill="#fff"/><path d="M958 214h222c4 6 6 11 7 16H958z" fill="#17539b"/><path d="M976 182h38v26h-38zM1024 182h38v26h-38zM1084 182h24c22 0 38 12 48 26h-72z" fill="#ffd24a"/><circle cx="1002" cy="250" r="9" fill="#1b1512"/><circle cx="1030" cy="250" r="9" fill="#1b1512"/><circle cx="1120" cy="250" r="9" fill="#1b1512"/><circle cx="1148" cy="250" r="9" fill="#1b1512"/>
+      </g>
+    </svg>
+  </div>
+  <div class="wrap show">
+    <article><div class="s-pic s-today" aria-hidden="true"><b id="demo-day"></b><i></i><i></i><i></i></div><h2>往年今日</h2><p>列出往年同一天第一次聽到的歌曲。</p></article>
+    <article><div class="s-pic s-wall" aria-hidden="true" id="demo-wall"></div><h2>封面牆</h2><p>以專輯封面瀏覽所有聽過的歌曲，並可依年份與平台篩選。</p></article>
+    <article><div class="s-pic s-year" aria-hidden="true"><b id="demo-year"></b><span></span></div><h2>年度回顧</h2><p>統計每年的歌曲、歌手與聆聽時段，可匯出 9:16 圖片。</p></article>
+  </div>
+  <div class="how"><div class="wrap">
+    <h2>使用方式</h2>
+    <ol><li><b>匯出紀錄</b><span>向 Google 或 Spotify 申請下載資料。</span><a href="#guide">查看教學</a></li><li><b>匯入檔案</b><span>選擇下載的 ZIP，無須解壓縮。</span></li><li><b>查看結果</b><span>搜尋歌曲、瀏覽統計或匯出圖片。</span></li></ol>
+  </div></div>
+  <div class="promise"><div class="wrap">
+    <h2>隱私說明</h2>
+    <p>檔案的讀取與分析都在瀏覽器中進行，不會上傳至伺服器。網頁載入後，離線也能使用，但不會顯示專輯封面。</p>
+    <p>專輯封面由 Spotify 與 YouTube 提供。載入封面時，瀏覽器會向這兩個服務傳送歌曲 ID，對方也會取得你的 IP 位址。播放時間與次數不會傳送。</p>
+    <p>匯出檔可能包含 IP 位址、搜尋紀錄與完整觀看紀錄，請妥善保管。</p>
+  </div></div>
+</section>
+
+<section id="v-guide" class="view wrap" hidden>
+  <h1>匯出教學</h1>
+  <p class="lead">請選擇要匯出的平台。若兩者都有使用，可分次匯入，系統會自動合併。</p>
+  <div id="guide-box"></div>
+</section>
+
+<section id="v-songs" class="view" hidden>
+  <div class="mosaic"><div class="m-tiles" id="mosaic" aria-hidden="true"></div><div class="wrap m-over"><h1>歌曲紀錄</h1><p id="songs-sum"></p><button type="button" class="btn dark" id="lucky">隨機一首</button></div></div>
+  <div class="wrap">
+  <section id="today" class="today"><h2 id="today-t"></h2><div class="strip" id="today-l" tabindex="0" role="group" aria-labelledby="today-t"></div></section>
+  <h2 class="find">搜尋歌曲</h2>
+  <p class="notice" id="sample-note" hidden>目前顯示的是範例資料，歌名與歌手皆為虛構。</p>
+  <div class="filters">
+    <input id="q" type="search" placeholder="搜尋歌名或歌手" aria-label="搜尋歌名或歌手" autocomplete="off">
+    <select id="year" aria-label="年份"></select>
+    <select id="plat" aria-label="平台"><option value="">全部平台</option><option value="0">Spotify</option><option value="1">YouTube Music</option><option value="2">YouTube</option></select>
+    <select id="sort" aria-label="排序"><option value="plays">最常聽</option><option value="first">最早聽到</option><option value="new">最近聽到</option></select>
+  </div>
+  <div class="tools"><p class="fine" id="count" aria-live="polite"></p><div class="seg" role="group" aria-label="顯示方式"><button type="button" data-mode="list">清單</button><button type="button" data-mode="wall">封面牆</button></div></div>
+  <ol class="songs" id="list"></ol>
+  <button type="button" class="btn line" id="more" hidden>顯示更多</button>
+  </div>
+</section>
+
+<section id="v-recap" class="view" hidden>
+  <div class="wrap">
+    <h1>年度回顧</h1>
+    <div class="years" id="years" role="group" aria-label="選擇年份"></div>
+  </div>
+  <div id="recap"></div>
+</section>
+
+<section class="wrap data" id="data" hidden>
+  <h2>資料管理</h2>
+  <ul id="cover" class="cover"></ul>
+  <label class="check"><input type="checkbox" id="keep"> 將資料儲存在此裝置（使用共用電腦時請勿勾選）</label>
+  <div class="row">
+    <label class="btn line">新增檔案<input type="file" id="file2" multiple accept=".zip,.json,.html,application/zip,application/json,text/html"></label>
+    <button type="button" class="btn line" id="clear">清除全部資料</button>
+  </div>
+  <p class="status" id="status2" role="status" aria-live="polite"></p>
+  <details><summary>統計說明</summary>
+    <p>Spotify 僅計入播放滿 30 秒的歌曲，不含 Podcast。YouTube Music 的紀錄沒有播放長度，跳過的歌曲也會計入，因此兩者的次數僅供參考。</p>
+    <p>YouTube 影片僅計入判定為音樂的項目，包括曾在 YouTube Music 播放、與其他紀錄中的歌曲相符，或標題含有 MV、歌詞等字樣的影片。</p>
+    <p>系統會依歌名與歌手自動合併同一首歌，現場、翻唱、伴奏等版本則分開計算。少數歌曲可能合併錯誤或未合併。</p>
+    <p>時間依裝置的時區顯示。YouTube 的 HTML 檔僅記錄匯出時的當地時間，在其他時區查看可能有誤差。</p></details>
+</section>
+</main>
+
+<footer class="wrap foot"><p>本網站與 Spotify、YouTube、Google 無關。專輯封面由 Spotify 與 YouTube 提供，版權屬原權利人所有。</p></footer>
+
+<dialog id="dlg" aria-labelledby="dlg-title">
+  <form method="dialog"><button class="x" aria-label="關閉">關閉</button></form>
+  <h2 id="dlg-title" class="sr">歌曲紀錄</h2>
+  <div class="ticket" id="dlg-ticket"></div>
+  <p id="dlg-note" class="fine"></p>
+  <div id="dlg-years"></div>
+  <p id="dlg-facts" class="chips"></p>
+  <label class="check"><input type="checkbox" id="hide-time"> 圖片中隱藏播放時間</label>
+  <div class="row"><button type="button" class="btn dark" id="share">匯出圖片</button></div>
+  <p class="status" id="share-status" role="status"></p>
+</dialog>
+
+<script src="t2s.js"></script><script src="core.js"></script><script src="sample.js"></script><script src="covers.js"></script><script src="card.js"></script><script src="guide.js"></script><script src="app.js"></script>
+</body>
+</html>
