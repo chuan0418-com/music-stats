@@ -166,8 +166,8 @@
         { t: '選取長期串流播放記錄', b: '勾選「長期串流播放記錄」。內容包含註冊至今的完整紀錄，最長需 30 天。', tip: '英文介面的名稱為 Extended streaming history。', f: [{ id: 'priv', v: () => privacy({ sel: 'a', hit: 'e' }) }] },
         { t: '送出申請', b: '捲動至頁面下方，按「申請資料」。', f: [{ id: 'priv', v: () => privacy({ sel: 'ae', hit: 'go' }) }] },
         { t: '確認電子郵件', b: '開啟主旨為「Confirm your Spotify data request」的信件，按「CONFIRM」。完成確認後，Spotify 才會開始準備資料。', tip: '信件為英文。確認連結有期限，請儘早完成。若未收到，請檢查垃圾郵件匣。', f: [{ id: 'mail1', v: () => spMail('Confirm your Spotify data request', 'We received a request to download some data', [['We just need to verify this email address to continue with the request. To go ahead, click ', el('b', '', 'CONFIRM'), ' below. Note that this link expires in 14 days.'], ["If you didn't initiate this request please follow ", el('u', '', 'these steps to secure your account immediately'), '.']], 'Confirm') }] },
-        { t: '等待資料就緒', b: '準備完成後，「帳戶隱私權」頁面會顯示「已就緒」，並寄送下載連結。帳戶資料與長期串流播放記錄會分別通知。', tip: '若找不到信件，可在此頁面按「重寄電子郵件」。連結的有效期限也會顯示在此。', ics: true, f: [{ id: 'priv2', v: () => privacy({ ready: true, hit: 'e' }) }] },
-        { t: '下載檔案', b: '開啟主旨為「Your extended streaming history is ready to download」的信件，按「DOWNLOAD」取得 ZIP 檔。連結有效期限為 14 天。', tip: '帳戶資料的信件主旨為「Your account data is ready to download」，兩封信的寄達順序不一定。', f: [{ id: 'mail2', v: () => spMail('Your extended streaming history is ready to download', 'Your extended streaming history is ready to download', ['We have compiled the extended streaming history information you requested and it is now ready to download. The file will be available to download for the next 14 days.', ['If you have also requested your account data and/or technical log files, you will be notified separately when those data packages are ready to download.']], 'Download') }] },
+        { t: '等待資料就緒', b: '準備完成後，「帳戶隱私權」頁面會顯示「已就緒」，並分別寄送下載連結。', tip: '若找不到信件，可在此頁面按「重寄電子郵件」。', ics: true, f: [{ id: 'priv2', v: () => privacy({ ready: true, hit: 'e' }) }] },
+        { t: '下載檔案', b: '開啟主旨為「Your extended streaming history is ready to download」的信件，按「DOWNLOAD」取得 ZIP 檔。連結有效期限為 14 天。', tip: '帳戶資料的主旨為「Your account data is ready to download」。', f: [{ id: 'mail2', v: () => spMail('Your extended streaming history is ready to download', 'Your extended streaming history is ready to download', ['We have compiled the extended streaming history information you requested and it is now ready to download. The file will be available to download for the next 14 days.', ['If you have also requested your account data and/or technical log files, you will be notified separately when those data packages are ready to download.']], 'Download') }] },
         { t: '匯入檔案', b: '無須解壓縮。帳戶資料與長期串流播放記錄可分次匯入，重複的紀錄不會重複計算。', end: true, m: upload },
       ],
     },
@@ -238,13 +238,21 @@
       const keep = () => save(JSON.stringify({ who, at }));
       const frames = (s) => s.f || [{ id: who + GUIDES[who].steps.indexOf(s), v: s.m }];
 
+      // 每一步的說明文字。兩個平台的所有步驟疊在同一格預留高度，按鈕才不會隨文字長短移動
+      const wording = (g, i) => {
+        const s = g.steps[i], link = s.link && el('a', 'btn dark', s.link[0]); if (link) { link.href = s.link[1]; link.target = '_blank'; link.rel = 'noopener noreferrer'; }
+        const cal = s.ics && el('button', 'btn dark', '加入行事曆提醒'); if (cal) { cal.type = 'button'; cal.onclick = ics; }
+        return [el('p', 'g-count', `第 ${i + 1} 步，共 ${g.steps.length} 步`), el('h2', '', s.t), el('p', 'g-body', s.b), ...[s.tip && el('p', 'g-tip', s.tip), (link || cal) && el('div', 'row g-act', link || cal)].filter(Boolean)];
+      };
+      const spare = (g, i) => { const d = el('div', 'g-words g-spare', ...wording(g, i)); d.setAttribute('aria-hidden', 'true'); d.inert = true; return d; };
+
       function build() { // 換平台時重建
         [...pick.children].forEach((b) => b.setAttribute('aria-pressed', b.dataset.k === who)); stage.hidden = all.hidden = !who; if (!who) return;
         const g = GUIDES[who], scr = screen(), words = el('div', 'g-words'), nav = el('div', 'row g-nav');
         const dots = el('div', 'g-dots', ...g.steps.map((x, i) => { const b = el('button', '', el('i')); b.type = 'button'; b.setAttribute('aria-label', `第 ${i + 1} 步：${x.t}`); b.onclick = () => move(i); return b; }));
         const back = el('button', 'btn line g-back', '上一步'), next = el('button', 'btn dark g-next', '下一步'); back.type = next.type = 'button'; back.onclick = () => move(at - 1); next.onclick = () => go(); nav.append(back, next);
         words.setAttribute('aria-live', 'polite');
-        stage.replaceChildren(dots, el('div', 'g-main', words, el('figure', 'mock', scr.box, el('figcaption', '', '示意圖，按紅框處繼續。實際項目依帳戶而異。')), nav));
+        stage.replaceChildren(dots, el('div', 'g-main', el('div', 'g-text', ...Object.values(GUIDES).flatMap((x) => x.steps.map((_, i) => spare(x, i))), words), el('figure', 'mock', scr.box, el('figcaption', '', '示意圖，按紅框處繼續。實際項目依帳戶而異。')), nav));
         all.replaceChildren(el('summary', '', '顯示所有步驟'), el('ol', '', ...g.steps.map((x) => el('li', '', el('b', '', x.t), el('br'), x.b, x.tip && ' ' + x.tip))));
         ui = { scr, words, dots, back, next }; update(1);
       }
@@ -253,11 +261,9 @@
         ui.scr.show(fs[frame], dir);
         if (frame === 0) {
           [...ui.dots.children].forEach((b, i) => { b.className = i < at ? 'past' : ''; if (i === at) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
-          const link = s.link && el('a', 'btn dark', s.link[0]); if (link) { link.href = s.link[1]; link.target = '_blank'; link.rel = 'noopener noreferrer'; }
-          const cal = s.ics && el('button', 'btn dark', '加入行事曆提醒'); if (cal) { cal.type = 'button'; cal.onclick = ics; }
-          ui.words.replaceChildren(el('p', 'g-count', `第 ${at + 1} 步，共 ${g.steps.length} 步`), el('h2', '', s.t), el('p', 'g-body', s.b), ...[s.tip && el('p', 'g-tip', s.tip), (link || cal) && el('div', 'row', link || cal)].filter(Boolean));
+          ui.words.replaceChildren(...wording(g, at));
           [...ui.words.children].forEach((e, i) => anim(e, [{ opacity: 0, transform: `translateX(${22 * dir}px)` }, { opacity: 1, transform: 'none' }], 320, { delay: i * 45 }));
-          ui.back.disabled = at === 0; ui.next.textContent = last ? '前往匯入' : '下一步'; ui.next.className = 'btn g-next ' + (link || cal ? 'line' : 'dark');
+          ui.back.disabled = at === 0; ui.next.textContent = last ? '前往匯入' : '下一步'; ui.next.className = 'btn g-next ' + (s.link || s.ics ? 'line' : 'dark');
         }
       }
       const focusHit = () => { const h = ui.scr.cue.hidden ? ui.scr.box.querySelector('.hit') : ui.scr.cue; if (h) h.focus({ preventScroll: true }); };
