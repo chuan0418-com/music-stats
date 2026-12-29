@@ -18,11 +18,6 @@
     }
     return e;
   };
-  const pickRow = (label, on, hit, sub) => part(hit, 'm-row' + (on ? ' on' : ''), el('span', 'm-box'), el('span', '', label, sub && el('small', '', sub)));
-  const btn = (label, hit, main) => part(hit, 'm-btn' + (main ? ' main' : ''), label);
-  const line = (...k) => el('div', 'm-line', ...k);
-  const head = (t, ...k) => el('div', 'm-head', el('b', '', t), ...k);
-  const mail = (from, subject, hit, label) => [head('收件匣'), el('div', 'm-mail', el('small', '', from), el('b', '', subject)), line(btn(label, hit, true))];
   const upload = () => [el('div', 'm-file', el('span', 'm-zip', 'ZIP'), el('span', '', '下載的檔案')), el('div', 'm-down', '↓'), part(true, 'm-drop', '匯入檔案')];
 
   // ---------- Google 帳戶與 Google 匯出的示意畫面（尺寸與配色依 2026 年 12 月的實際介面，不使用任何標誌） ----------
@@ -46,6 +41,17 @@
     drop: 'M7 10l5 5 5-5z',
     gear: 'M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z',
     pin: 'M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z',
+    edit: 'M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z',
+    redo: 'M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z',
+    home: 'M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z',
+    bell: 'M12 22c1.1 0 2-.9 2-2h-4c0 1.1.89 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z',
+    eye: 'M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z',
+    trash: 'M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z',
+    go: 'M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z',
+    card: 'M20 4H4c-1.11 0-1.99.89-1.99 2L2 18c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2zm0 14H4v-6h16v6zm0-10H4V6h16v2z',
+    tag: 'M21.41 11.58l-9-9C12.05 2.22 11.55 2 11 2H4c-1.1 0-2 .9-2 2v7c0 .55.22 1.05.59 1.42l9 9c.36.36.86.58 1.41.58.55 0 1.05-.22 1.41-.59l7-7c.37-.36.59-.86.59-1.41 0-.55-.23-1.06-.59-1.42zM5.5 7C4.67 7 4 6.33 4 5.5S4.67 4 5.5 4 7 4.67 7 5.5 6.33 7 5.5 7z',
+    find: 'M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z',
+    ext: 'M19 19H5V5h7V3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z',
     mail: 'M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z',
   };
   const ic = (n, cls) => { const N = 'http://www.w3.org/2000/svg', e = document.createElementNS(N, 'svg'), p = document.createElementNS(N, 'path'); e.setAttribute('viewBox', '0 0 24 24'); e.setAttribute('class', 'ic ' + (cls || '')); e.setAttribute('aria-hidden', 'true'); p.setAttribute('d', ICON[n]); e.append(p); return e; };
@@ -83,6 +89,36 @@
   const contents = (on, hit) => dialog('', YT + ' 內容選項', '選擇要匯出的特定 YouTube 資料', [link(on === 'all' ? '取消全選' : '全選', hit === 'none'), ...DATA.kinds.map((k) => part(hit === k, 'gx-opt', box(on === 'all' || on === k), k))], hit === 'ok');
   const row = (icon, t, sub, hit) => part(hit, 'gx-row', icon && ic(icon, 'o'), el('span', '', el('b', '', t), sub && el('small', '', sub)));
 
+  const letter = (subject, from, title, body, cta) => el('div', 'gx mail', el('div', 'gx-bar', ic('back'), ic('mail')), el('div', 'gx-sheet', el('h3', '', subject), el('div', 'gx-from', el('span', 'gx-ava b', ic('person')), el('span', '', el('b', '', from), el('small', '', '寄給 我'))), el('div', 'gx-letter', el('p', 'h', title), ...body, part(true, 'gx-old', cta))));
+
+  // ---------- Spotify 的示意畫面（依 2026 年 12 月的實際介面，不使用標誌） ----------
+  const spTop = () => [el('div', 'sx-top', el('b', '', 'Spotify')), el('div', 'sx-ask', el('span', '', '你需要哪方面的協助？'), el('em', '', '詢問')), el('small', 'sx-ai', '搜尋功能使用 AI 技術。')];
+  const player = (hit) => el('div', 'sx play', el('div', 'sx-bar', el('b', '', 'Spotify'), ic('home', 'r'), ic('find', 'r'), ic('bell'), part(hit, 'sx-ava', '王')),
+    el('div', 'sx-tabs', el('span', 'on', '所有'), el('span', '', '音樂'), el('span', '', 'Podcast'), el('span', '', '有聲書')),
+    el('div', 'sx-tiles', ...['已按讚的歌曲', '通勤', '讀書用', '雨天', '運動', '最近發現'].map((t, i) => el('div', '', el('i', 't' + i), t))), el('h3', '', '專為你精心打造'),
+    el('div', 'sx-row', ...['每週新發現', 'Daily Mix 1', 'Daily Mix 2'].map((t, i) => el('div', '', el('i', 't' + (i + 2)), t))), el('h3', '', '電台推薦'), el('div', 'sx-row', ...['電台 1', '電台 2', '電台 3'].map((t, i) => el('div', '', el('i', 't' + (5 - i)), t))));
+  const playerMenu = () => el('div', 'sx-menu', part(true, '', '帳戶', ic('ext')), ...[['個人檔案'], ['最近播放'], ['支援', 1], ['下載', 1], ['設定'], ['登出']].map(([t, x]) => el('div', '', t, x && ic('ext'))), el('hr'), el('b', '', '最新消息'), el('small', '', '已查看所有內容'));
+  const ACCOUNT = [
+    ['付款', ['file', '付款紀錄'], ['card', '付款方式與帳單'], ['tag', '兌換']], ['帳戶', ['edit', '編輯個人資訊'], ['redo', '恢復播放清單'], ['home', '地址']],
+    ['安全性與隱私權', ['apps', '管理 App'], ['bell', '通知設定'], ['eye', '帳戶隱私權'], ['list', '登入方式'], ['trash', '刪除帳戶'], ['go', '全部登出']], ['廣告宣傳', ['edit', '廣告偏好設定']], ['說明', ['help', 'Spotify 客戶支援']],
+  ];
+  const account = () => el('div', 'sx', ...spTop(), el('div', 'sx-plan', el('span', '', '你的方案'), el('b', '', 'Premium')), ...ACCOUNT.map(([h, ...r]) => el('section', 'sx-group', el('h3', '', h), ...r.map(([i, t]) => part(t === '帳戶隱私權', 'sx-item', el('i', '', ic(i)), el('span', '', t), ic('right'))))));
+  const items = (...t) => el('ul', '', ...t.map((x) => el('li', '', x)));
+  const toggle = (t) => el('div', 'sx-toggle', el('i'), t);
+  const PACK = {
+    a: ['帳戶資料', '你的帳戶資料已經就緒', items('播放清單', '過去一年的串流播放記錄', '「你的音樂庫」儲存項目的清單', '搜尋查詢', '粉絲、關注帳戶及已封鎖帳戶的數量', '付款及訂閱資料', '使用者資料', '客戶服務記錄', 'Family 方案資料', '推測資料', '輸入的語音', 'Podcast 互動', 'Spotify For Artists 資料', '精確位置資料', '輸入內容/提示', '品味檔案', '年度總回顧資料', '訊息資料')],
+    e: ['長期串流播放記錄', '你的長期串流播放記錄已就緒', el('p', 'g', '長期串流播放記錄會全程記錄你的帳戶資訊，包含曲目資訊，及串流內容的時間及方式。')],
+    t: ['技術日誌資訊', '你的技術日誌資訊已就緒', el('p', 'g', '為提供 Spotify 服務並排解問題所蒐集的帳戶相關技術日誌資訊，以及可能的資料揭露對象。')],
+  };
+  const pack = (k, on, hit, ready) => { const [t, done, body] = PACK[k]; return el('section', 'sx-pack', ready ? part(hit, 'sx-head', ic('down', 'ring'), el('h3', '', done)) : part(hit, 'sx-head', el('span', 'sx-box' + (on ? ' on' : ''), ic('check')), el('h3', '', t)), body.cloneNode(true), ready && el('p', '', '我們已傳送包含下載資料套件連結的電子郵件給你。如果你沒有找到該電子郵件，請務必檢查垃圾郵件資料夾。'), ready && el('b', 'sx-re', '重寄電子郵件')); };
+  // sel＝已勾選的套件、hit＝這一步要按的地方、ready＝已準備完成
+  const privacy = ({ sel = '', hit = '', ready }) => el('div', 'sx', ...spTop(), el('h2', '', '帳戶隱私權'), el('p', '', '我們希望您能輕鬆管理及瞭解您的帳戶隱私權，並按照自己的喜好使用 Spotify 服務。'), el('p', '', '此頁面上的控制項可讓您：'), items('控制您在 Spotify 上看到和聽到的客製化廣告。', '控制 Spotify 處理的 Facebook 相關資料。', '下載您的 Spotify 個人資料副本。'),
+    el('h3', 'l', '管理您的資料'), el('p', '', '您可從裝置或直接從 Spotify 服務使用更多資料控制項。'),
+    el('section', 'sx-card', el('h3', '', '客製化廣告'), el('p', '', '下方切換鍵可控制 Spotify 服務的客製化廣告，以及 Spotify 在其他平台投放給你的廣告。'), el('p', '', 'Spotify 投放給你的廣告可能會使用以下資訊：'), items('你的 Spotify 註冊資訊', 'Spotify 推測你所在的大致位置', '你的 Spotify 即時使用資訊'), el('p', '', '如果關閉客製化廣告，Spotify 顯示的廣告內容將不會參考以下資訊：'), items('你的 Spotify 使用概況', '從第三方廣告合作夥伴取得的個人興趣'), el('p', '', '你隨時都可以變更此設定。'), toggle('處理我的個人資料以顯示客製化廣告')),
+    el('section', 'sx-card', el('h3', '', 'Facebook 資料'), el('p', '', '如果選擇不讓 Spotify 處理您的 Facebook 資料，我們將停止處理任何與 Spotify 分享的 Facebook 資料。'), toggle('處理我的 Facebook 資料')),
+    el('h3', 'l', '下載你的資料'), el('p', '', '使用「下載你的資料」工具，即可申請個人資料的副本。你可以個別下載或一次全部下載所有三個不同的資料套件。請在下方查看套件包含的項目及選擇想要下載的套件。'),
+    ...['a', 'e', 't'].map((k) => pack(k, sel.includes(k), hit === k, ready && k !== 't')), el('div', 'sx-go', part(hit === 'go', 'sx-btn' + (sel && !ready ? '' : ' off'), '申請資料')));
+
   const PRIVACY = [
     ['個人化與活動', ['person', '個人化設定', '選擇是否要在特定 Google 服務中享有個人化體驗'], ['list', '我的活動', '查看及管理使用特定 Google 服務時儲存在 Google 帳戶中的記錄'], ['pin', '時間軸', '選擇是否要在每部裝置上自動儲存造訪地點和路線']],
     ['個人化廣告', ['person', '我的廣告中心', 'Google 服務上的個人化廣告'], ['gear', '合作夥伴廣告設定', 'Google 合作夥伴網站和應用程式的廣告選項']],
@@ -111,7 +147,7 @@
           f: [{ id: 'take', v: () => takeout({ n: 1, me: 1, kinds: '已選取 1 個類型', hit: 'next' }) },
             { id: 'type', v: () => page({ me: 1, title: 'Google 匯出' }, step('1', '選取要納入的資料', '已選取 1 個，共 63 個'), step('2', '選擇檔案類型、匯出的頻率和目標', ...[['傳送方式', '以電子郵件傳送下載連結'], ['匯出類型', '一次性封存'], ['檔案類型', '.zip']].map(([k, v]) => el('div', 'gx-set', el('b', '', k), el('span', '', v, ic('drop')))), el('footer', '', pill('建立匯出作業', true))), el('section', 'gx-step', el('header', 'x', '匯出進度'))) }] },
         { t: '開啟通知信', b: '檔案準備完成後，會收到主旨為「您的 Google 資料已可供下載」的電子郵件。請按信中的「管理 Google 匯出要求」。', tip: '寄件者為 Google 匯出 <noreply@google.com>。',
-          f: [{ id: 'mail', v: () => el('div', 'gx mail', el('div', 'gx-bar', ic('back'), ic('mail')), el('div', 'gx-sheet', el('h3', '', '您的 Google 資料已可供下載'), el('div', 'gx-from', el('span', 'gx-ava b', ic('person')), el('span', '', el('b', '', 'Google 匯出'), el('small', '', '寄給 我'))), el('div', 'gx-letter', el('p', 'h', '您的帳戶，資料歸您。'), el('p', '', '您要求的 Google 資料副本已建立完畢。'), el('p', '', '下載內容將包含下列服務的資料：'), el('ul', '', el('li', '', YT)), part(true, 'gx-old', '管理 Google 匯出要求')))) }] },
+          f: [{ id: 'mail', v: () => letter('您的 Google 資料已可供下載', 'Google 匯出', '您的帳戶，資料歸您。', [el('p', '', '您要求的 Google 資料副本已建立完畢。'), el('p', '', '下載內容將包含下列服務的資料：'), el('ul', '', el('li', '', YT))], '管理 Google 匯出要求') }] },
         { t: '下載檔案', b: '在匯出作業的頁面按「下載」。', tip: '下載期限約為建立後 7 天，頁面上會顯示確切時間。',
           f: [{ id: 'dl', v: () => page({ me: 1, title: YT }, el('section', 'gx-step pad', el('small', '', '摘要'), el('b', 'd', '已完成'), el('p', '', YT + ' · 下載期限：7 天內'), link('查看報告'), el('hr'), el('small', '', '將資料備份至下載連結'), el('p', 'g', '您要求匯出的檔案大小總共是 小於 1 MB。'), el('p', '', '請勿將備份資料下載到公用電腦，也不要把這些資料儲存在其他人可以查看的地方。'), el('footer', '', chip('down', '下載', true)))) }] },
         { t: '匯入檔案', b: '無須解壓縮。若有多個 ZIP 檔，請一併選取。', end: true, m: upload },
@@ -120,13 +156,15 @@
     spotify: {
       name: 'Spotify', wait: '最長需 30 天',
       steps: [
-        { t: '開啟帳戶隱私權頁面', b: '請使用瀏覽器登入 Spotify。', link: ['開啟 Spotify 帳戶隱私權', 'https://www.spotify.com/account/privacy/'], m: () => [head('帳戶'), part(false, 'm-item', '編輯個人檔案'), part(true, 'm-item', '帳戶隱私權'), part(false, 'm-item', '通知設定')] },
-        { t: '選取長期串流播放記錄', b: '在下載資料的區塊中，勾選「長期串流播放記錄」，內容包含註冊至今的完整紀錄。', tip: '英文介面的名稱為 Extended streaming history。', m: () => [head('下載你的資料'), pickRow('帳戶資料', false, false, '過去一年'), pickRow('長期串流播放記錄', false, true, '註冊至今'), pickRow('技術日誌資訊', false)] },
-        { t: '選取帳戶資料（選用）', b: '帳戶資料約 5 天可下載，僅包含過去一年的紀錄。可先匯入使用，之後再補上完整紀錄。', m: () => [head('下載你的資料'), pickRow('帳戶資料', false, true, '過去一年'), pickRow('長期串流播放記錄', true, false, '註冊至今'), pickRow('技術日誌資訊', false)] },
-        { t: '送出要求', b: '按「要求資料」送出申請。', m: () => [head('下載你的資料'), pickRow('帳戶資料', true, false, '過去一年'), pickRow('長期串流播放記錄', true, false, '註冊至今'), line(btn('要求資料', true, true))] },
-        { t: '確認電子郵件', b: 'Spotify 會寄送確認信，完成確認後才會開始準備資料。', tip: '若未收到，請檢查垃圾郵件匣。', m: () => mail('Spotify', '確認你的資料要求', true, '確認') },
-        { t: '等待通知', b: '帳戶資料約 5 天，長期串流播放記錄最久 30 天，兩者會分別通知。', ics: true, m: () => [head('等待中'), el('div', 'm-set', el('span', '', '帳戶資料'), el('span', 'm-val', '約 5 天')), el('div', 'm-set', el('span', '', '長期串流播放記錄'), el('span', 'm-val', '最久 30 天')), line(btn('已收到通知', true))] },
-        { t: '匯入檔案', b: '從信中下載 ZIP 檔，無須解壓縮。下載連結有期限，請儘早下載。', end: true, m: upload },
+        { t: '前往 Spotify 帳戶', b: '按下方按鈕可直接開啟「帳戶隱私權」頁面。也可以在網頁播放器按右上角的頭像，選擇「帳戶」。', link: ['開啟帳戶隱私權', 'https://www.spotify.com/account/privacy/'], f: [{ id: 'play', v: () => player(true) }, { id: 'play', v: () => player(false), oid: 'acc', o: playerMenu }] },
+        { t: '開啟帳戶隱私權', b: '在「安全性與隱私權」區塊中，選擇「帳戶隱私權」。', f: [{ id: 'account', v: account }] },
+        { t: '選取帳戶資料（選用）', b: '捲動至「下載你的資料」，勾選「帳戶資料」。內容為過去一年的紀錄，約 5 天可下載，可先匯入使用。', tip: '只需要完整紀錄時，可略過此步驟。', f: [{ id: 'priv', v: () => privacy({ hit: 'a' }) }] },
+        { t: '選取長期串流播放記錄', b: '勾選「長期串流播放記錄」。內容包含註冊至今的完整紀錄，最長需 30 天。', tip: '英文介面的名稱為 Extended streaming history。', f: [{ id: 'priv', v: () => privacy({ sel: 'a', hit: 'e' }) }] },
+        { t: '送出申請', b: '捲動至頁面下方，按「申請資料」。', f: [{ id: 'priv', v: () => privacy({ sel: 'ae', hit: 'go' }) }] },
+        { t: '確認電子郵件', b: 'Spotify 會寄送確認信，完成確認後才會開始準備資料。', tip: '若未收到，請檢查垃圾郵件匣。', f: [{ id: 'mail1', v: () => letter('確認你的資料申請', 'Spotify', '確認你的申請', [el('p', '', '我們收到了下載個人資料的申請。請按下方按鈕確認。')], '確認') }] },
+        { t: '等待資料就緒', b: '準備完成後，「帳戶隱私權」頁面會顯示「已就緒」，並寄送下載連結。帳戶資料與長期串流播放記錄會分別通知。', tip: '若找不到信件，可在此頁面按「重寄電子郵件」。連結的有效期限也會顯示在此。', ics: true, f: [{ id: 'priv2', v: () => privacy({ ready: true, hit: 'e' }) }] },
+        { t: '下載檔案', b: '開啟通知信，下載 ZIP 檔。下載連結有期限，請儘早下載。', f: [{ id: 'mail2', v: () => letter('你的 Spotify 資料已就緒', 'Spotify', '你的資料可供下載', [el('p', '', '下載內容包含：'), el('ul', '', el('li', '', '長期串流播放記錄'))], '下載') }] },
+        { t: '匯入檔案', b: '無須解壓縮。帳戶資料與長期串流播放記錄可分次匯入，重複的紀錄不會重複計算。', end: true, m: upload },
       ],
     },
   };
