@@ -91,6 +91,10 @@
 
   const letter = (subject, from, title, body, cta) => el('div', 'gx mail', el('div', 'gx-bar', ic('back'), ic('mail')), el('div', 'gx-sheet', el('h3', '', subject), el('div', 'gx-from', el('span', 'gx-ava b', ic('person')), el('span', '', el('b', '', from), el('small', '', '寄給 我'))), el('div', 'gx-letter', el('p', 'h', title), ...body, part(true, 'gx-old', cta))));
 
+  // Spotify 的信件為英文，內容與樣式依實際信件
+  const spMail = (subject, title, body, cta) => el('div', 'gx mail', el('div', 'gx-bar', ic('back'), ic('mail')), el('div', 'gx-sheet', el('h3', '', subject), el('div', 'gx-from', el('span', 'gx-ava b', ic('person')), el('span', '', el('b', '', 'Spotify'), el('small', '', '寄給 我'))),
+    el('div', 'sm', el('b', 'sm-top', 'Spotify'), el('h2', '', title), ...body.map((x) => el('p', '', ...[].concat(x))), part(true, 'sm-btn', cta), el('div', 'sm-foot', el('p', '', 'Can we help you? ', el('b', '', 'Support Site'), ' | ', el('b', '', 'Ask the Community')), el('p', '', el('b', '', 'Terms of Use'), ' | ', el('b', '', 'Privacy Policy'), ' | ', el('b', '', 'Contact Us'))))));
+
   // ---------- Spotify 的示意畫面（依 2026 年 12 月的實際介面，不使用標誌） ----------
   const spTop = () => [el('div', 'sx-top', el('b', '', 'Spotify')), el('div', 'sx-ask', el('span', '', '你需要哪方面的協助？'), el('em', '', '詢問')), el('small', 'sx-ai', '搜尋功能使用 AI 技術。')];
   const player = (hit) => el('div', 'sx play', el('div', 'sx-bar', el('b', '', 'Spotify'), ic('home', 'r'), ic('find', 'r'), ic('bell'), part(hit, 'sx-ava', '王')),
@@ -161,9 +165,9 @@
         { t: '選取帳戶資料（選用）', b: '捲動至「下載你的資料」，勾選「帳戶資料」。內容為過去一年的紀錄，約 5 天可下載，可先匯入使用。', tip: '只需要完整紀錄時，可略過此步驟。', f: [{ id: 'priv', v: () => privacy({ hit: 'a' }) }] },
         { t: '選取長期串流播放記錄', b: '勾選「長期串流播放記錄」。內容包含註冊至今的完整紀錄，最長需 30 天。', tip: '英文介面的名稱為 Extended streaming history。', f: [{ id: 'priv', v: () => privacy({ sel: 'a', hit: 'e' }) }] },
         { t: '送出申請', b: '捲動至頁面下方，按「申請資料」。', f: [{ id: 'priv', v: () => privacy({ sel: 'ae', hit: 'go' }) }] },
-        { t: '確認電子郵件', b: 'Spotify 會寄送確認信，完成確認後才會開始準備資料。', tip: '若未收到，請檢查垃圾郵件匣。', f: [{ id: 'mail1', v: () => letter('確認你的資料申請', 'Spotify', '確認你的申請', [el('p', '', '我們收到了下載個人資料的申請。請按下方按鈕確認。')], '確認') }] },
+        { t: '確認電子郵件', b: '開啟主旨為「Confirm your Spotify data request」的信件，按「CONFIRM」。完成確認後，Spotify 才會開始準備資料。', tip: '信件為英文。確認連結有期限，請儘早完成。若未收到，請檢查垃圾郵件匣。', f: [{ id: 'mail1', v: () => spMail('Confirm your Spotify data request', 'We received a request to download some data', [['We just need to verify this email address to continue with the request. To go ahead, click ', el('b', '', 'CONFIRM'), ' below. Note that this link expires in 14 days.'], ["If you didn't initiate this request please follow ", el('u', '', 'these steps to secure your account immediately'), '.']], 'Confirm') }] },
         { t: '等待資料就緒', b: '準備完成後，「帳戶隱私權」頁面會顯示「已就緒」，並寄送下載連結。帳戶資料與長期串流播放記錄會分別通知。', tip: '若找不到信件，可在此頁面按「重寄電子郵件」。連結的有效期限也會顯示在此。', ics: true, f: [{ id: 'priv2', v: () => privacy({ ready: true, hit: 'e' }) }] },
-        { t: '下載檔案', b: '開啟通知信，下載 ZIP 檔。下載連結有期限，請儘早下載。', f: [{ id: 'mail2', v: () => letter('你的 Spotify 資料已就緒', 'Spotify', '你的資料可供下載', [el('p', '', '下載內容包含：'), el('ul', '', el('li', '', '長期串流播放記錄'))], '下載') }] },
+        { t: '下載檔案', b: '開啟主旨為「Your extended streaming history is ready to download」的信件，按「DOWNLOAD」取得 ZIP 檔。連結有效期限為 14 天。', tip: '帳戶資料的信件主旨為「Your account data is ready to download」，兩封信的寄達順序不一定。', f: [{ id: 'mail2', v: () => spMail('Your extended streaming history is ready to download', 'Your extended streaming history is ready to download', ['We have compiled the extended streaming history information you requested and it is now ready to download. The file will be available to download for the next 14 days.', ['If you have also requested your account data and/or technical log files, you will be notified separately when those data packages are ready to download.']], 'Download') }] },
         { t: '匯入檔案', b: '無須解壓縮。帳戶資料與長期串流播放記錄可分次匯入，重複的紀錄不會重複計算。', end: true, m: upload },
       ],
     },
