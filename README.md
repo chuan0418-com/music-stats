@@ -24,7 +24,8 @@ npm run deploy   # 部署到 Cloudflare Pages，第一次會要求登入
 | `public/engine.js` | 讀 ZIP、選用的裝置保存（IndexedDB） |
 | `public/worker.js` | 在背景執行，避免畫面卡住 |
 | `public/app.js` | 畫面 |
-| `public/guide.js` | 匯出教學的步驟與示意畫面，改文字在 `GUIDES` |
+| `public/guide.js` | 匯出教學的步驟、示意畫面與轉場，改文字在 `GUIDES` |
+| `public/guide-data.js` | Google 匯出頁的產品、格式與內容選項清單 |
 | `public/covers.js` | 專輯封面 |
 | `public/card.js` | 分享圖，9:16（1080×1920） |
 | `public/sample.js` | 虛構的範例資料 |
