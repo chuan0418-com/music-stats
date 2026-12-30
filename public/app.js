@@ -39,7 +39,7 @@
     const bad = (m.report || []).filter((r) => r.error);
     $('#report').replaceChildren(...(m.report || []).map((r) => el('li', '', r.error ? `${r.file}：${r.error}` : `${r.file}：已讀取 ${int(r.n)} 筆`)));
     draw();
-    if (!data || !data.songs.length) return say(bad.length ? '未讀取到播放紀錄' : m.report ? '檔案中沒有音樂播放紀錄' : '');
+    if (!data || !data.songs.length) return route(), say(bad.length ? '未讀取到播放紀錄' : m.report ? '檔案中沒有音樂播放紀錄' : '');
     if (m.report && $('#keep').checked) send({ type: 'save' });
     if (bad.length) say(`有 ${bad.length} 個檔案無法讀取：${bad.map((r) => r.file + '，' + r.error).join('；')}`);
     if (!m.restored || !location.hash || location.hash === '#home') location.hash = '#songs';
