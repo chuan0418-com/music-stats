@@ -73,10 +73,10 @@ main:focus{outline:0}
 .check{display:flex;gap:10px;align-items:flex-start;padding:10px 0;font-size:16px}.check input{width:22px;height:22px;margin:3px 0 0;flex:none;accent-color:var(--o)}
 summary{cursor:pointer;padding:10px 0}
 .foot{padding-block:20px 40px;font-size:14px;color:var(--mute)}
-dialog{border:0;border-radius:16px;background:var(--o);color:var(--dark);width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;padding:14px 20px 22px}
+dialog{border:0;border-radius:16px;background:var(--o);color:var(--dark);width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;padding:0 20px;scroll-padding-block:52px 140px}
 dialog::backdrop{background:#000a}
 dialog .fine{color:var(--dark);margin-top:14px}dialog .btn.dark{background:var(--dark);color:#fff;border-color:var(--dark)}dialog :focus-visible{outline-color:var(--dark)}
-.x{display:block;margin-inline-start:auto;min-height:44px;background:none;border:0;font:inherit;font-weight:700;color:inherit;cursor:pointer}
+.x{display:grid;place-items:center;margin-inline-start:auto;width:44px;height:44px;padding:0;background:none;border:0;color:inherit;cursor:pointer}.x svg{width:24px;height:24px;stroke:currentColor;stroke-width:3;stroke-linecap:round}
 .facts{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:12px 0}.facts dt{font-weight:700}.facts dd{margin:0}
 @media(max-width:560px){.ticket{padding-inline:26px}.ticket .d::before{left:-40px}.ticket .d::after{right:-40px}.top{padding-inline:20px}.hero{padding-top:14px}}
 @media(prefers-reduced-motion:no-preference){.bars i{transition:height .3s}}
@@ -242,4 +242,15 @@ dialog .track{background:#0000001f}dialog .track i{background:var(--dark)}dialog
 .filters{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:6px;margin-block:0 8px}.filters input{grid-column:1/-1}.filters select{padding:0 4px;width:100%}
 .tools{flex-wrap:nowrap}.tools p{font-size:13px;line-height:1.4}.seg{flex:none}.seg button{padding:0 12px}
 .songs{margin-top:4px}
+}
+
+/* 歌曲彈窗：關閉與匯出固定在上下緣 */
+dialog form{position:sticky;top:0;z-index:2;background:var(--o);margin-inline:-20px;padding:4px 8px}
+.dlg-foot{position:sticky;bottom:0;z-index:2;background:var(--dark);color:#fff;margin:14px -20px 0;padding:4px 20px 8px}
+.dlg-foot .btn.dark{width:100%;justify-content:center;background:var(--o);border-color:var(--o);color:var(--dark)}.dlg-foot .status{margin:4px 0 0;font-size:14px;text-align:center}.dlg-foot :focus-visible{outline-color:#fff}
+@media(max-width:560px){
+#dlg-ticket{display:grid;grid-template-columns:84px minmax(0,1fr);column-gap:14px;align-content:start;padding-block:16px}#dlg-ticket>*{grid-column:1/-1}
+#dlg-ticket .cov.lg{grid-column:1;grid-row:2/span 2;width:84px;margin:8px 0 14px;align-self:start}#dlg-ticket .t{grid-column:2;grid-row:2;font-size:21px;margin-top:8px;align-self:end}#dlg-ticket .a{grid-column:2;grid-row:3;margin-bottom:14px}
+#dlg-ticket .h{font-size:15px;white-space:nowrap}
+#dlg-ticket .code{display:none}
 }

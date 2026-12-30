@@ -128,15 +128,17 @@
 <footer class="wrap foot"><p>本網站與 Spotify、YouTube、Google 無關。專輯封面由 Spotify 與 YouTube 提供，版權屬原權利人所有。</p></footer>
 
 <dialog id="dlg" aria-labelledby="dlg-title">
-  <form method="dialog"><button class="x" aria-label="關閉">關閉</button></form>
+  <form method="dialog"><button class="x" aria-label="關閉" title="關閉"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></form>
   <h2 id="dlg-title" class="sr">歌曲紀錄</h2>
   <div class="ticket" id="dlg-ticket"></div>
   <p id="dlg-note" class="fine"></p>
   <div id="dlg-years"></div>
   <p id="dlg-facts" class="chips"></p>
-  <label class="check"><input type="checkbox" id="hide-time"> 圖片中隱藏播放時間</label>
-  <div class="row"><button type="button" class="btn dark" id="share">匯出圖片</button></div>
-  <p class="status" id="share-status" role="status"></p>
+  <div class="dlg-foot">
+    <label class="check"><input type="checkbox" id="hide-time"> 圖片中隱藏播放時間</label>
+    <button type="button" class="btn dark" id="share">匯出圖片</button>
+    <p class="status" id="share-status" role="status"></p>
+  </div>
 </dialog>
 
 <script src="t2s.js"></script><script src="core.js"></script><script src="sample.js"></script><script src="art.js"></script><script src="covers.js"></script><script src="card.js"></script><script src="guide-data.js"></script><script src="guide.js"></script><script src="app.js"></script>
