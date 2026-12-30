@@ -49,6 +49,11 @@ test('Apple 的 ZIP 裡包 ZIP', async () => {
   await h({ type: 'add', files: [new File([zip('Apple_Media_Services.zip', inner)], 'apple.zip')] });
   assert.equal(r.report[0].n, 1); assert.equal(r.data.songs[0].title, '歌');
 });
+test('Spotify 歌曲 ID 取最近一次的，舊 ID 可能已下架', () => {
+  const play = (ts, id) => ({ ...S(ts, '歌', '歌手', 200000), spotify_track_uri: 'spotify:track:' + id });
+  const d = Core.build(sp([play('2020-01-01T00:00:00Z', 'a'.repeat(22)), play('2024-01-01T00:00:00Z', 'b'.repeat(22))]));
+  assert.equal(d.songs[0].cover.s, 'b'.repeat(22));
+});
 test('各語系日期', () => {
   const at = (...a) => new Date(...a).getTime();
   assert.equal(Core.parseDate('2026年12月23日 凌晨12:33:17 CST'), at(2026, 11, 23, 0, 33, 17)); assert.equal(Core.parseDate('2021年8月9日 晚上10:55:33 CST'), at(2021, 7, 9, 22, 55, 33));

@@ -282,7 +282,8 @@
       }
       // 封面線索：t＝官方音源影片、s＝Spotify 歌曲、v＝其他影片
       const c = o.cover;
-      if (p.p === 'S') { const m = /^spotify:track:([A-Za-z0-9]{22})$/.exec(p.id); if (m && !c.s) c.s = m[1]; }
+      // 用最近一次的 ID：舊版本常被下架，播放器會顯示錯誤頁
+      if (p.p === 'S') { const m = /^spotify:track:([A-Za-z0-9]{22})$/.exec(p.id); if (m) c.s = m[1]; }
       else if (p.p !== 'B' && p.p !== 'A' && /^[\w-]{11}$/.test(p.id)) { if (isTopic(p.a)) c.t = c.t || p.id; else c.v = c.v || p.id; }
       o.q.add(norm(p.n) + SEP + norm(artistOf(p)));
       o.last = p.t; o.n[i]++; o.ms += p.ms; (o.time[yr] = o.time[yr] || [0, 0, 0, 0])[i] += p.ms; (o.y[yr] = o.y[yr] || [0, 0, 0, 0])[i]++;

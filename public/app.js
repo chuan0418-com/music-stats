@@ -80,14 +80,21 @@
     frame.allow = 'autoplay; encrypted-media'; frame.referrerPolicy = 'strict-origin-when-cross-origin'; frame.src = found.src;
     return frame;
   }
+  // Spotify 有些歌下架或不開放嵌入播放，播放器不會通知我們，所以一律附上別條路
+  function spotifyNodes(s, found) {
+    const link = el('a', 'search', '無法播放？到 YouTube 搜尋'); link.target = '_blank'; link.rel = 'noopener noreferrer';
+    link.href = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(`${s.artist} ${s.title}`.trim());
+    return [frameFor(s, found), link];
+  }
   function player(s) {
     const found = sample ? null : Core.embed(s.cover, $('#autoplay').checked), box = $('#dlg-player');
     $('#autoplay-row').hidden = !(found && found.canAutoplay); // Spotify 的播放器只能手動按
     spare = null; box.style.minHeight = '';
     if (!found) return box.replaceChildren();
-    const frame = frameFor(s, found); box.replaceChildren(frame);
+    const nodes = found.canAutoplay ? [frameFor(s, found)] : spotifyNodes(s, found), frame = nodes[0];
+    box.replaceChildren(...nodes);
     if (!found.fallback) return;
-    spare = { frame, swap: () => { box.style.minHeight = `${found.height}px`; box.replaceChildren(frameFor(s, found.fallback)); } };
+    spare = { frame, swap: () => { box.style.minHeight = `${found.height}px`; box.replaceChildren(...spotifyNodes(s, found.fallback)); } };
     // 先打招呼，播放器之後才會把錯誤傳回來
     frame.addEventListener('load', () => { for (const m of [{ event: 'listening', id: 1 }, { event: 'command', func: 'addEventListener', args: ['onError'] }]) frame.contentWindow.postMessage(JSON.stringify(m), YOUTUBE); });
   }
