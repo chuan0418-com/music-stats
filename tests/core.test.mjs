@@ -57,3 +57,12 @@ test('往年今日：跨年的前後幾天，年數照週年日算', () => {
   assert.ok(Core.anniversary(at(2026, 11, 31), at(2027, 0, 1)).off > 3); // 昨天才第一次聽到
   assert.ok(Core.anniversary(now, now).off > 3);
 });
+test('同一次播放在不同匯出中，保留有歌名的那筆', () => {
+  const url = 'https://www.youtube.com/watch?v=aaaaaaaaaaa', time = '2022-01-01T00:00:00Z';
+  const gone = yt([{ header: 'YouTube Music', title: 'Watched ' + url, titleUrl: url, time }]), full = yt([Y(time, '歌', '手 - Topic', 'aaaaaaaaaaa', 'YouTube Music')]);
+  for (const plays of [[...gone, ...full], [...full, ...gone]]) assert.deepEqual(Core.build(plays).songs.map((s) => s.title), ['歌']);
+});
+test('歌名結尾的引號要保留', () => {
+  const t = (title) => Core.parse(JSON.stringify([{ header: 'YouTube', title, titleUrl: 'https://www.youtube.com/watch?v=aaaaaaaaaaa', subtitles: [{ name: 'c' }], time: '2022-01-01T00:00:00Z' }]), 'youtube')[0].n;
+  assert.equal(t('觀看了 歌手「晴天」'), '歌手「晴天」'); assert.equal(t('觀看了「晴天」'), '晴天'); assert.equal(t('已觀看：晴天'), '晴天'); assert.equal(t('「歌手」MV を視聴しました'), '「歌手」MV');
+});

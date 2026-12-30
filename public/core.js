@@ -60,8 +60,8 @@
   }
 
   // ---------- YouTube / YouTube Music ----------
-  const WATCHED = [/^Watched\s+(.+)$/s, /^(?:已觀看|已观看|觀看了|观看了|觀看過|觀看|观看)\s*[：:]?\s*「?(.+?)」?$/s, /^「?(.+?)」?\s*を視聴しました$/s, /^(.+?)\s*을\(를\) 시청했습니다\.?$/s];
-  const stripWatched = (s) => { for (const r of WATCHED) { const m = r.exec(s); if (m) return m[1].trim(); } return null; };
+  const WATCHED = [/^Watched\s+(.+)$/s, /^(?:已觀看|已观看|觀看了|观看了|觀看過|觀看|观看)\s*[：:]?\s*(?:「([^「」]+)」|(.+?))$/s, /^(?:「([^「」]+)」|(.+?))\s*を視聴しました$/s, /^(.+?)\s*을\(를\) 시청했습니다\.?$/s];
+  const stripWatched = (s) => { for (const r of WATCHED) { const m = r.exec(s); if (m) return (m[1] || m[2]).trim(); } return null; };
   const videoId = (u) => { const m = /[?&]v=([\w-]{6,})/.exec(u || ''); return m ? m[1] : ''; };
   function pushYT(out, header, rawTitle, url, channel, t, strict) {
     const id = videoId(url);
@@ -132,7 +132,7 @@
 
   // ---------- 去除重複 ----------
   function dedupe(plays) {
-    const out = [], yt = new Set(), sp = new Map();
+    const out = [], yt = new Map(), sp = new Map();
     let from = Infinity, to = -Infinity;
     for (const p of plays) if (p.p === 'S') { if (p.t < from) from = p.t; if (p.t > to) to = p.t; }
     for (const p of plays) {
@@ -140,7 +140,8 @@
         if (p.p === 'B' && p.t >= from && p.t <= to) continue; // 完整版涵蓋的期間以完整版為準
         const k = norm(p.n) + '|' + p.ms; if (!sp.has(k)) sp.set(k, []); sp.get(k).push(p); continue; }
       const k = Math.floor(p.t / 1000) + '|' + p.id;
-      if (!yt.has(k)) { yt.add(k); out.push(p); }
+      const at = yt.get(k);
+      if (at === undefined) yt.set(k, out.push(p) - 1); else if (!out[at].n && p.n) out[at] = p; // 較新的匯出裡影片可能已刪除，沒有歌名
     }
     // 不同時間匯出的 Spotify 檔案，同一次播放可能差一兩秒；基本版只精確到分鐘
     for (const g of sp.values()) {
