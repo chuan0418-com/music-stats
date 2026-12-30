@@ -277,7 +277,7 @@
       let o = songs.get(k);
       if (!o) {
         const v = g.info(k);
-        o = { id: songs.size, title: v.n, artist: v.a === 'Release' ? '' : v.a, first: p.t, on: src, basic: p.p === 'B', last: p.t, n: [0, 0, 0, 0], ms: 0, y: {}, cover: { t: '', s: '', v: '' }, q: new Set() };
+        o = { id: songs.size, title: v.n, artist: v.a === 'Release' ? '' : v.a, first: p.t, on: src, basic: p.p === 'B', last: p.t, n: [0, 0, 0, 0], ms: 0, y: {}, time: {}, cover: { t: '', s: '', v: '' }, q: new Set() };
         songs.set(k, o); y.fresh++;
       }
       // 封面線索：t＝官方音源影片、s＝Spotify 歌曲、v＝其他影片
@@ -285,7 +285,7 @@
       if (p.p === 'S') { const m = /^spotify:track:([A-Za-z0-9]{22})$/.exec(p.id); if (m && !c.s) c.s = m[1]; }
       else if (p.p !== 'B' && p.p !== 'A' && /^[\w-]{11}$/.test(p.id)) { if (isTopic(p.a)) c.t = c.t || p.id; else c.v = c.v || p.id; }
       o.q.add(norm(p.n) + SEP + norm(artistOf(p)));
-      o.last = p.t; o.n[i]++; o.ms += p.ms; (o.y[yr] = o.y[yr] || [0, 0, 0, 0])[i]++;
+      o.last = p.t; o.n[i]++; o.ms += p.ms; (o.time[yr] = o.time[yr] || [0, 0, 0, 0])[i] += p.ms; (o.y[yr] = o.y[yr] || [0, 0, 0, 0])[i]++;
       const ds = day + '|' + o.id; daySong.set(ds, (daySong.get(ds) || 0) + 1);
     }
     for (const [day, n] of dayAll) { const y = years[new Date(day).getFullYear()]; if (!y.top || n > y.top.n) y.top = { day, n }; }

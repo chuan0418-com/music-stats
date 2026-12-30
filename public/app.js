@@ -102,13 +102,16 @@
     const ys = Object.entries(s.y), top = Math.max(...ys.map(([, n]) => sum(n)));
     const chart = el('div', 'yr', ...ys.map(([y, n]) => el('div', '', el('span', '', y), el('span', 'track', ...n.map((v, i) => { const b = el('i', CLASSES[i]); b.style.width = (v / top) * 100 + '%'; return b; })), el('span', '', `${int(sum(n))} 次`))));
     $('#dlg-years').replaceChildren(el('h3', '', '各年播放次數'), chart);
-    $('#dlg-facts').replaceChildren(...s.n.map((n, i) => n && el('span', '', `${NAMES[i]} ${int(n)} 次`)).filter(Boolean), el('span', '', `最近播放 ${ymd(s.last)}`));
+    $('#dlg-facts').replaceChildren(...s.n.map((n, i) => n && el('span', '', `${NAMES[i]} ${int(n)} 次`)).filter(Boolean), ...(s.ms ? [el('span', '', `聆聽 ${span(s.ms)}${s.n[1] || s.n[2] ? '（不含 YouTube）' : ''}`)] : []), el('span', '', `最近播放 ${ymd(s.last)}`));
     player(s);
     $('#dlg').showModal(); $('#dlg').scrollTop = 0;
   }
 
   // ---------- 歌曲清單 ----------
   const played = (s) => { const y = $('#year').value, p = $('#plat').value, n = y ? s.y[y] || [0, 0, 0, 0] : s.n; return p === '' ? sum(n) : n[+p]; };
+  // 和 played 用同樣的年份、平台篩選；YouTube 紀錄沒有播放長度，一律是 0
+  const listened = (s) => { const y = $('#year').value, p = $('#plat').value, times = y ? [s.time[y] || [0, 0, 0, 0]] : Object.values(s.time); return sum(times.map((t) => (p === '' ? sum(t) : t[+p]))); };
+  const span = (ms) => { const minutes = Math.round(ms / 60000), hours = Math.floor(minutes / 60); return hours ? `${int(hours)} 小時 ${minutes % 60} 分` : `${minutes} 分`; };
   let mode = store.get('mode') === 'wall' ? 'wall' : 'list';
   const who = (s) => s.artist || '未知歌手';
   function songs() {
@@ -121,7 +124,7 @@
     for (const { s, n } of list.slice(0, shown)) {
       if (sort !== 'plays') { const d = new Date(s.first), m = `${d.getFullYear()} 年 ${d.getMonth() + 1} 月`; if (m !== mark) { out.push(el('li', 'mark', m)); mark = m; } }
       const b = mode === 'wall' ? el('button', 'w', Covers.tile(s), el('b', '', s.title), el('span', 'a', ymd(s.first)))
-        : el('button', 'has', Covers.tile(s), el('b', '', s.title), el('span', 'd', ymd(s.first)), el('span', 'a', who(s)), el('span', 'p', `${int(n)} 次`));
+        : el('button', 'has', Covers.tile(s), el('b', '', s.title), el('span', 'd', ymd(s.first)), el('span', 'a', who(s)), el('span', 'p', `${int(n)} 次`, listened(s) ? el('small', '', span(listened(s))) : null));
       b.type = 'button'; b.onclick = () => open(s); out.push(el('li', '', b));
     }
     $('#list').className = mode === 'wall' ? 'songs wall' : 'songs'; $('#list').replaceChildren(...out);

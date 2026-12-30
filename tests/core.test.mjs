@@ -33,6 +33,7 @@ test('Apple Music：次數、UTC 小時、引號欄位、跳過不算、重複�
 test('Apple Music 與 Spotify 合併同一首歌', () => {
   const d = Core.build([...sp([S('2022-04-22T10:00:00Z', '夜裡的歌', '歌手', 200000)]), ...Core.parse(APPLE_HEAD + 'TW,20210103,5,200000,1,歌手 - 夜里的歌\n', 'apple')]);
   assert.equal(d.songs.length, 1); assert.equal(d.songs[0].on, 'A'); assert.deepEqual(d.songs[0].n, [1, 0, 0, 1]);
+  assert.deepEqual(d.songs[0].time, { 2021: [0, 0, 0, 200000], 2022: [200000, 0, 0, 0] });
 });
 // 只存不壓縮的最小 ZIP
 function zip(name, data) {
