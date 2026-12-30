@@ -249,7 +249,9 @@
   $('#more').onclick = () => { shown += 50; songs(); };
   Guide.mount($('#guide-box'), { ics, load: () => store.get('guide'), save: (v) => store.set('guide', v) });
   $('#keep').addEventListener('change', (e) => { store.set('keep', e.target.checked ? '1' : null); send({ type: e.target.checked ? 'save' : 'forget' }); });
-  $('#clear').onclick = () => { store.set('keep', null); $('#keep').checked = false; send({ type: 'forget' }); send({ type: 'reset' }); };
+  $('#clear').onclick = () => { $('#wipe').returnValue = ''; $('#wipe').showModal(); };
+  $('#wipe').addEventListener('click', (e) => { if (e.target === $('#wipe')) $('#wipe').close(); });
+  $('#wipe').addEventListener('close', () => { if ($('#wipe').returnValue !== 'clear') return; store.set('keep', null); $('#keep').checked = false; send({ type: 'forget' }); send({ type: 'reset' }); });
   $('#share').onclick = () => { const s = current.s, i = info(s); if ($('#hide-time').checked) i.time = week(s.first); shareImage(async () => Card.ticket({ ...i, art: await art(s) }), `初聽-${s.title.replace(/[^\p{L}\p{N}]+/gu, '-').slice(0, 40)}.png`, $('#share-status')); };
   $('#dlg').addEventListener('click', (e) => { if (e.target === $('#dlg')) $('#dlg').close(); });
   addEventListener('hashchange', route);

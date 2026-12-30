@@ -245,7 +245,7 @@ dialog .track{background:#0000001f}dialog .track i{background:var(--dark)}dialog
 }
 
 /* 歌曲彈窗：關閉與匯出固定在上下緣 */
-dialog form{position:sticky;top:0;z-index:2;background:var(--o);margin-inline:-20px;padding:4px 8px}
+#dlg form{position:sticky;top:0;z-index:2;background:var(--o);margin-inline:-20px;padding:4px 8px}
 .dlg-foot{position:sticky;bottom:0;z-index:2;background:var(--dark);color:#fff;margin:14px -20px 0;padding:4px 20px 8px}
 .dlg-foot .btn.dark{width:100%;justify-content:center;background:var(--o);border-color:var(--o);color:var(--dark)}.dlg-foot .status{margin:4px 0 0;font-size:14px;text-align:center}.dlg-foot :focus-visible{outline-color:#fff}
 @media(max-width:560px){
@@ -254,3 +254,6 @@ dialog form{position:sticky;top:0;z-index:2;background:var(--o);margin-inline:-2
 #dlg-ticket .h{font-size:15px;white-space:nowrap}
 #dlg-ticket .code{display:none}
 }
+
+/* 清除確認：內距放在內層，點到視窗本身才算點旁邊 */
+#wipe{width:min(400px,calc(100vw - 24px));padding:0}#wipe>*{margin-inline:20px}#wipe h2{margin-top:22px;margin-bottom:10px}#wipe .row{justify-content:flex-end;margin-block:18px 20px}
