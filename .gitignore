@@ -8,3 +8,4 @@ StreamingHistory*.json
 endsong*.json
 watch-history.*
 search-history.*
+promo/out/

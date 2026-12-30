@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<meta charset="utf-8">
+<title>初聽宣傳短片</title>
+<style>body{margin:0;background:#1b1512}canvas{display:block;height:100vh;margin:auto}</style>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="../public/sample.js"></script><script src="../public/art.js"></script>
+<script src="videos.js"></script>
+<script>
+  // 直接打開時可預覽：index.html?v=3
+  if (!navigator.webdriver && !location.hash) Promo.ready.then(() => {
+    const v = +new URLSearchParams(location.search).get('v') || 0, start = performance.now();
+    requestAnimationFrame(function tick(now) { Promo.draw(v, ((now - start) / 1000) % Promo.list[v].length); requestAnimationFrame(tick); });
+  });
+</script>
+</html>
