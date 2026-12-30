@@ -66,3 +66,12 @@ test('歌名結尾的引號要保留', () => {
   const t = (title) => Core.parse(JSON.stringify([{ header: 'YouTube', title, titleUrl: 'https://www.youtube.com/watch?v=aaaaaaaaaaa', subtitles: [{ name: 'c' }], time: '2022-01-01T00:00:00Z' }]), 'youtube')[0].n;
   assert.equal(t('觀看了 歌手「晴天」'), '歌手「晴天」'); assert.equal(t('觀看了「晴天」'), '晴天'); assert.equal(t('已觀看：晴天'), '晴天'); assert.equal(t('「歌手」MV を視聴しました'), '「歌手」MV');
 });
+test('ZIP 內紀錄檔讀不到時，只顯示錯誤，不另外報「已讀取 0 筆」', async () => {
+  const name = Buffer.from('Streaming_History_Audio_0.json'), body = Buffer.from('[{');
+  const local = Buffer.alloc(30); local.writeUInt32LE(0x04034b50, 0); local.writeUInt16LE(name.length, 26);
+  const dir = Buffer.alloc(46); dir.writeUInt32LE(0x02014b50, 0); dir.writeUInt32LE(body.length, 20); dir.writeUInt32LE(body.length, 24); dir.writeUInt16LE(name.length, 28);
+  const end = Buffer.alloc(22); end.writeUInt32LE(0x06054b50, 0); end.writeUInt32LE(dir.length + name.length, 12); end.writeUInt32LE(local.length + name.length + body.length, 16);
+  let r; const h = Engine.create((m) => { if (m.type === 'result') r = m; });
+  await h({ type: 'add', files: [new File([local, name, body, dir, name, end], 'a.zip')] });
+  assert.equal(r.report.length, 1); assert.ok(r.report[0].error);
+});

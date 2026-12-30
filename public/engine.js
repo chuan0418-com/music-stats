@@ -52,7 +52,7 @@
       const report = []; let fresh = [];
       for (const f of files) {
         try {
-          let n = 0;
+          let n = 0; const errors = report.length;
           const take = (p) => { n += p.length; fresh = fresh.concat(p); };
           const sig = new Uint8Array(await f.slice(0, 4).arrayBuffer());
           if (sig[0] === 0x50 && sig[1] === 0x4b) {
@@ -73,7 +73,7 @@
             if (!p) { report.push({ file: f.name, error: '無法辨識此檔案，請選擇原始的 ZIP 檔' }); continue; }
             take(p);
           }
-          report.push({ file: f.name, n });
+          if (n || report.length === errors) report.push({ file: f.name, n });
         } catch (x) { report.push({ file: f.name, error: x instanceof SyntaxError ? '檔案內容不完整，請重新下載' : x.message }); }
       }
       if (fresh.length) { post({ type: 'progress', text: '整理歌曲中' }); plays = Core.dedupe(plays.concat(fresh)); }
