@@ -13,10 +13,9 @@
   const text = (c, s, x, y, size, weight = 700, color = INK, align = 'left') => { c.font = `${weight} ${size}px ${F}`; c.fillStyle = color; c.textAlign = align; c.fillText(s, x, y); };
   const one = (c, s, x, y, w, size, weight, color) => { c.font = `${weight} ${size}px ${F}`; text(c, lines(c, s, w, 1)[0] || '', x, y, size, weight, color); };
   const toBlob = (e) => new Promise((ok, no) => e.toBlob((b) => (b ? ok(b) : no(new Error('png'))), 'image/png'));
-  function cover(c, a, x, y, s, r) {
+  function cover(c, b, x, y, s, r) {
     c.save(); c.beginPath(); c.roundRect(x, y, s, s, r); c.clip();
-    if (a.bitmap) { const b = a.bitmap, m = Math.min(b.width, b.height); c.imageSmoothingQuality = 'high'; c.drawImage(b, (b.width - m) / 2, (b.height - m) / 2, m, m, x, y, s, s); }
-    else { c.fillStyle = a.color; c.fillRect(x, y, s, s); text(c, a.letter, x + s / 2, y + s * 0.68, s * 0.5, 900, '#fff', 'center'); }
+    const m = Math.min(b.width, b.height); c.imageSmoothingQuality = 'high'; c.drawImage(b, (b.width - m) / 2, (b.height - m) / 2, m, m, x, y, s, s);
     c.restore();
   }
 

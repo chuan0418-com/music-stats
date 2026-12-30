@@ -53,8 +53,8 @@
   }
 
   // ---------- 車票 ----------
-  // 範例資料用色塊示意，不連線
-  async function art(s) { return { bitmap: sample ? null : await Covers.bitmap(s), color: Covers.color(s), letter: Covers.letter(s) }; }
+  // 沒有封面（含範例資料，不連線）就用佔位圖
+  const art = async (s) => (!sample && (await Covers.bitmap(s))) || Covers.placeholder(s);
   function info(s) {
     const n = sum(s.n), h = new Date(s.first).getHours(), d = days(s.first);
     return { title: s.title, artist: s.artist || '未知歌手', on: PLAT[s.on], date: ymd(s.first), time: `${week(s.first)}　${part(h)} ${hm(s.first)}`, count: n > 1 ? `共播放 ${int(n)} 次` : '共播放 1 次', days: d ? `${int(d)} 天前` : '今天' };

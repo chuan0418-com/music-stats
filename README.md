@@ -53,7 +53,7 @@ npm run deploy   # 部署到 Cloudflare Pages，第一次會要求登入
 2. Spotify 公開的 oEmbed 端點
 3. 一般 YouTube 影片的縮圖
 
-都拿不到時顯示色塊和歌名第一個字。Spotify 基本版匯出沒有歌曲 ID，只能靠 YouTube 的紀錄補。
+都拿不到時顯示依歌名產生的幾何佔位圖。Spotify 基本版匯出沒有歌曲 ID，只能靠 YouTube 的紀錄補。
 
 ## 聆聽時段
 
