@@ -173,14 +173,34 @@
     },
   };
 
-  // Apple 的頁面沒有逐一比對過實際介面，只放重點按鈕
-  const apple = (label) => () => [part(true, 'm-drop', label)];
+  // ---------- Apple 的示意畫面（版面依網路教學 2021 年的截圖，不使用標誌） ----------
+  const axPage = (...k) => el('div', 'ax', el('div', 'ax-top', el('b', '', '資料與隱私權')), ...k);
+  const axItem = (title, sub, on, hit) => part(hit, 'ax-item', box(on), el('span', '', title, sub && el('small', '', sub)));
+  const axButtons = (label, hit) => el('div', 'ax-btns', el('span', 'ax-btn off', '返回'), part(hit, 'ax-btn', label));
+  const axSign = () => axPage(el('div', 'ax-sign', el('i', 'ax-lock'), el('h3', '', '請用您的 Apple 帳戶登入'), el('div', 'ax-field', el('span', '', 'Apple 帳戶'), part(true, 'ax-arrow', el('span', 'sr', '登入'), ic('right')))));
+  const axManage = () => axPage(el('h2', '', '管理您的資料'),
+    el('section', '', el('h3', '', '取得資料拷貝'), el('p', '', '從 Apple 的 App 與服務下載資料拷貝。這當中可能包含您的購買項目或 App 使用記錄，以及您儲存在 Apple 的資料。'), part(true, 'ax-link', '要求拷貝您的資料 ›')),
+    el('section', '', el('h3', '', '更正資料'), el('p', '', '如果您認為 Apple 上儲存的任何個人資訊不正確，我們可以協助您更新資訊。'), el('span', 'ax-link', '瞭解如何更正您的資料 ›')));
+  const axChoose = (on, hit) => () => axPage(el('h2', '', '取得資料拷貝'), el('p', '', '您下載的內容將不包含 App、書籍、電影、電視節目或音樂購買項目。'),
+    el('div', 'ax-list', axItem('Apple 媒體服務資訊', '包含 App Store、iTunes Store、Apple Books、Apple Music、Podcast 活動', on, hit === 'media'),
+      ...['Apple 帳戶與裝置資訊', 'Apple Online Store 與直營店活動', '「錢包」活動', 'AppleCare 支援記錄、維修要求與更多資訊', 'Game Center 活動'].map((t) => axItem(t))),
+    axButtons('繼續', hit === 'next'));
+  const axSize = () => axPage(el('h2', '', '選擇檔案大小上限'), el('p', '', '請選擇最方便您下載的檔案大小上限。我們會將您的資料分割為此大小或更小的檔案。'),
+    el('div', 'ax-select', '1 GB', ic('drop')), el('div', 'ax-card', el('b', '', '1 個 App 或服務'), el('small', '', '檔案以不超過 1 GB 的大小可下載。')), axButtons('完成要求', true));
+  const axMail = () => el('div', 'ax', el('div', 'ax-top', ic('back'), ic('mail')), el('h2', 'mid', '您的下載已準備就緒'),
+    el('p', '', '您要求取得的資料已可下載。該資料在您的「資料與隱私權」頁面將可供下載。'),
+    el('div', 'ax-card', el('b', '', '1 個 App 或服務'), el('small', '', 'Apple 媒體服務資訊')), part(true, 'ax-link', '取得您的資料 ›'), el('p', '', '順頌時祺', el('br'), 'Apple 支援'));
+  const axDownload = () => axPage(el('h2', '', '下載您的資料'), el('p', '', el('b', '', '1 個 App 或服務')),
+    el('div', 'ax-list', el('div', 'ax-item', el('span', '', 'Apple 媒體服務資訊'), part(true, 'ax-dl', el('span', 'sr', '下載'), ic('down')))));
   GUIDES.apple = {
     name: 'Apple Music', wait: '最長需 7 天',
     steps: [
-      { t: '前往 Apple 資料與隱私權', b: '按下方按鈕開啟，使用聽音樂的 Apple 帳戶登入。', link: ['開啟 Apple 資料與隱私權', 'https://privacy.apple.com/'], m: apple('要求取得資料副本') },
-      { t: '申請資料', b: '選擇「要求取得資料副本」，只勾選「Apple 媒體服務資訊」，再送出申請。', tip: '英文介面的名稱為 Apple Media Services information。', m: apple('Apple 媒體服務資訊') },
-      { t: '下載檔案', b: '收到通知信後回到同一頁面下載 ZIP。若分成多個檔案，請全部下載。', m: apple('下載') },
+      { t: '登入 Apple 資料與隱私權', b: '按下方按鈕開啟，使用聽音樂的 Apple 帳戶登入。', link: ['開啟 Apple 資料與隱私權', 'https://privacy.apple.com/'], f: [{ id: 'ax-sign', v: axSign }] },
+      { t: '要求資料拷貝', b: '在「取得資料拷貝」區塊，按「要求拷貝您的資料」。', f: [{ id: 'ax-manage', v: axManage }] },
+      { t: '選取 Apple 媒體服務資訊', b: '只勾選「Apple 媒體服務資訊」，捲動至頁面下方按「繼續」。', tip: '英文介面的名稱為 Apple Media Services information。', f: [{ id: 'ax-choose', v: axChoose(false, 'media') }, { id: 'ax-choose', v: axChoose(true, 'next') }] },
+      { t: '送出申請', b: '檔案大小上限保留預設值即可，按「完成要求」。', f: [{ id: 'ax-size', v: axSize }] },
+      { t: '開啟通知信', b: '資料準備完成後會收到電子郵件，按信中的「取得您的資料」。', tip: '若找不到信件，請檢查垃圾郵件匣。', f: [{ id: 'ax-mail', v: axMail }] },
+      { t: '下載檔案', b: '按項目右側的下載按鈕。若分成多個檔案，請全部下載。', f: [{ id: 'ax-dl', v: axDownload }] },
       { t: '匯入檔案', b: '無須解壓縮，直接選取下載的 ZIP。', end: true, m: upload },
     ],
   };

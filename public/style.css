@@ -269,3 +269,12 @@ dialog .track{background:#0000001f}dialog .track i{background:var(--dark)}dialog
 /* 歌曲播放器 */
 #dlg-player iframe{display:block;width:100%;border:0;border-radius:12px;margin-bottom:4px}
 #dlg-player{display:grid;align-content:center}
+/* Apple 的示意畫面 */
+.ax{background:#fff;color:#1d1d1f;padding:0 16px 24px;font:14px/21px -apple-system,"SF Pro TC","Noto Sans TC","PingFang TC","Microsoft JhengHei",Arial,sans-serif}.ax button{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:start}
+.ax-top{display:flex;justify-content:space-between;align-items:center;min-height:52px;border-bottom:1px solid #d2d2d7;font-size:17px}.ax h2{font-size:25px;line-height:32px;margin:22px 0 12px}.ax h2.mid{text-align:center}.ax h3{font-size:18px;margin:18px 0 6px}.ax p{margin:0 0 12px}.ax small{display:block;color:#6e6e73;font-size:12px;line-height:17px}
+.ax .ax-link{display:inline-flex;align-items:center;min-height:36px;color:#0066cc}
+.ax-sign{text-align:center;padding-top:30px}.ax-lock{display:block;width:52px;height:44px;margin:22px auto 0;border-radius:10px;background:#5e8ee8;position:relative}.ax-lock::before{content:"";position:absolute;left:12px;bottom:100%;width:16px;height:14px;border:6px solid #5e8ee8;border-bottom:0;border-radius:16px 16px 0 0}
+.ax-field{display:flex;align-items:center;justify-content:space-between;gap:8px;max-width:300px;margin:18px auto;padding:4px 6px 4px 14px;border:1px solid #d2d2d7;border-radius:10px;color:#6e6e73;text-align:start}.ax .ax-arrow{display:grid;place-items:center;width:36px;height:36px;border:1px solid #86868b;border-radius:50%}
+.ax-list{display:grid;border:1px solid #d2d2d7;border-radius:8px}.ax .ax-item{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:8px 12px}.ax-item+.ax-item{border-top:1px solid #d2d2d7}.ax-item>span:not(.gx-box):not(.sr):not(.rip){flex:1}.ax .ax-item.hit{outline-offset:-4px;border-radius:8px}.ax .ax-dl{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;color:#0066cc}
+.ax-btns{display:flex;gap:10px;margin-top:18px}.ax .ax-btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;min-width:88px;padding:0 18px;border-radius:8px;background:#0071e3;color:#fff}.ax .ax-btn.off{background:#e8e8ed;color:#0066cc}
+.ax-select{display:flex;align-items:center;justify-content:space-between;width:130px;min-height:40px;padding:0 8px 0 12px;border:1px solid #86868b;border-radius:8px}.ax-card{margin:16px 0;padding:14px;border:1px solid #d2d2d7;border-radius:10px}
