@@ -25,12 +25,13 @@
     send = (m) => w.postMessage(m);
   })();
 
+  const KEEP_ASK = '儲存在此裝置，下次免重新匯入（共用電腦請勿勾選）';
   function say(t) { $('#status').textContent = t; $('#status2').textContent = t; }
 
   function onMessage(m) {
     if (m.type === 'progress') return say(m.text + '…');
-    if (m.type === 'error') { busy = false; return say(m.op === 'save' ? '儲存空間不足，資料未儲存' : m.op === 'load' ? '' : '處理時發生錯誤：' + m.text); }
-    if (m.type === 'saved') return say('資料已儲存在此裝置');
+    if (m.type === 'error') { busy = false; if (m.op === 'save') { store.set('keep', null); $('#keep').checked = $('#keep-top').checked = false; $('#keep-ask').hidden = false; $('#keep-ask-text').textContent = '儲存空間不足，資料未儲存'; } return say(m.op === 'save' ? '儲存空間不足，資料未儲存' : m.op === 'load' ? '' : '處理時發生錯誤：' + m.text); }
+    if (m.type === 'saved') { $('#keep-ask-text').textContent = '已儲存在此裝置'; return say('資料已儲存在此裝置'); }
     if (m.type === 'forgot') return say('已刪除此裝置上儲存的資料');
     if (m.type === 'cleared') { data = null; sample = false; $('#report').replaceChildren(); draw(); location.hash = '#home'; return say('資料已清除'); }
     if (m.type !== 'result') return;
@@ -217,6 +218,7 @@
     $$('[data-need-data]').forEach((e) => { e.hidden = !has; }); $('#data').hidden = !has;
     if (!has) return;
     $('#sample-note').hidden = !sample; $('#keep').closest('label').hidden = sample;
+    $('#keep-ask').hidden = sample || !!store.get('keep'); $('#keep-top').checked = false; $('#keep-ask-text').textContent = KEEP_ASK;
     $('#songs-sum').textContent = `共 ${int(data.songs.length)} 首歌曲`; today(); mosaic();
     const y = $('#year').value; $('#year').replaceChildren(new Option('全部年份', ''), ...Object.keys(data.years).sort((a, b) => b - a).map((v) => new Option(v + ' 年', v))); $('#year').value = data.years[y] ? y : '';
     $('#cover').replaceChildren(...['S', 'M', 'Y'].filter((k) => data.sources[k] && data.sources[k].n).map((k) => { const s = data.sources[k]; return el('li', '', `${PLAT[k]}：${ymd(s.from)} 到 ${ymd(s.to)}，${int(s.n)} 次${k === 'S' && !s.full ? '（僅過去一年）' : ''}`); }));
@@ -246,7 +248,8 @@
   $('#lucky').onclick = () => { const often = data.songs.filter((s) => sum(s.n) >= 5), from = often.length > 5 ? often : data.songs; open(from[Math.floor(Math.random() * from.length)]); };
   $('#more').onclick = () => { shown += 50; songs(); };
   Guide.mount($('#guide-box'), { ics, load: () => store.get('guide'), save: (v) => store.set('guide', v) });
-  $('#keep').addEventListener('change', (e) => { store.set('keep', e.target.checked ? '1' : null); send({ type: e.target.checked ? 'save' : 'forget' }); });
+  $('#keep-top').addEventListener('change', (e) => { $('#keep').checked = e.target.checked; $('#keep').dispatchEvent(new Event('change')); });
+  $('#keep').addEventListener('change', (e) => { $('#keep-top').checked = e.target.checked; if (!e.target.checked) $('#keep-ask-text').textContent = KEEP_ASK; store.set('keep', e.target.checked ? '1' : null); send({ type: e.target.checked ? 'save' : 'forget' }); });
   $('#clear').onclick = () => { $('#wipe').returnValue = ''; $('#wipe').showModal(); };
   $('#wipe').addEventListener('click', (e) => { if (e.target === $('#wipe')) $('#wipe').close(); });
   $('#wipe').addEventListener('close', () => { if ($('#wipe').returnValue !== 'clear') return; store.set('keep', null); $('#keep').checked = false; send({ type: 'forget' }); send({ type: 'reset' }); });

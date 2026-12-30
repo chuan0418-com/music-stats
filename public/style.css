@@ -257,3 +257,5 @@ dialog .track{background:#0000001f}dialog .track i{background:var(--dark)}dialog
 
 /* 清除確認：內距放在內層，點到視窗本身才算點旁邊 */
 #wipe{width:min(400px,calc(100vw - 24px));padding:0}#wipe>*{margin-inline:20px}#wipe h2{margin-top:22px;margin-bottom:10px}#wipe .row{justify-content:flex-end;margin-block:18px 20px}
+/* 匯入後詢問是否儲存 */
+.keep-ask{background:var(--soft);border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:15px}
