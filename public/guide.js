@@ -248,13 +248,13 @@
 
       function build() { // 換平台時重建
         [...pick.children].forEach((b) => b.setAttribute('aria-pressed', b.dataset.k === who)); stage.hidden = all.hidden = !who; if (!who) return;
-        const g = GUIDES[who], scr = screen(), words = el('div', 'g-words'), nav = el('div', 'row g-nav');
+        const g = GUIDES[who], scr = screen(), words = el('div', 'g-words'), head = el('div', 'g-head'), nav = el('div', 'row g-nav');
         const dots = el('div', 'g-dots', ...g.steps.map((x, i) => { const b = el('button', '', el('i')); b.type = 'button'; b.setAttribute('aria-label', `第 ${i + 1} 步：${x.t}`); b.onclick = () => move(i); return b; }));
         const back = el('button', 'btn line g-back', '上一步'), next = el('button', 'btn dark g-next', '下一步'); back.type = next.type = 'button'; back.onclick = () => move(at - 1); next.onclick = () => go(); nav.append(back, next);
         words.setAttribute('aria-live', 'polite');
-        stage.replaceChildren(dots, el('div', 'g-main', el('div', 'g-text', ...Object.values(GUIDES).flatMap((x) => x.steps.map((_, i) => spare(x, i))), words), el('figure', 'mock', scr.box, el('figcaption', '', '示意圖，按紅框處繼續。實際項目依帳戶而異。')), nav));
+        stage.replaceChildren(dots, head, el('div', 'g-main', el('div', 'g-text', ...Object.values(GUIDES).flatMap((x) => x.steps.map((_, i) => spare(x, i))), words), el('figure', 'mock', scr.box, el('figcaption', '', '示意圖，按紅框處繼續。實際項目依帳戶而異。')), nav));
         all.replaceChildren(el('summary', '', '顯示所有步驟'), el('ol', '', ...g.steps.map((x) => el('li', '', el('b', '', x.t), el('br'), x.b, x.tip && ' ' + x.tip))));
-        ui = { scr, words, dots, back, next }; update(1);
+        ui = { scr, words, head, dots, back, next }; update(1);
       }
       function update(dir) {
         const g = GUIDES[who], s = g.steps[at], fs = frames(s), last = at === g.steps.length - 1;
@@ -262,6 +262,7 @@
         if (frame === 0) {
           [...ui.dots.children].forEach((b, i) => { b.className = i < at ? 'past' : ''; if (i === at) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
           ui.words.replaceChildren(...wording(g, at));
+          ui.head.replaceChildren(el('p', 'g-count', `第 ${at + 1} 步，共 ${g.steps.length} 步`), el('h2', '', s.t));
           [...ui.words.children].forEach((e, i) => anim(e, [{ opacity: 0, transform: `translateX(${22 * dir}px)` }, { opacity: 1, transform: 'none' }], 320, { delay: i * 45 }));
           ui.back.disabled = at === 0; ui.next.textContent = last ? '前往匯入' : '下一步'; ui.next.className = 'btn g-next ' + (s.link || s.ics ? 'line' : 'dark');
         }

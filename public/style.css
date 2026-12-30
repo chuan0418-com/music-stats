@@ -260,3 +260,6 @@ dialog .track{background:#0000001f}dialog .track i{background:var(--dark)}dialog
 /* 匯入後詢問是否儲存 */
 .keep-ask{background:var(--soft);border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:15px}
 @media(max-width:560px){.cal text{font-size:11px}}
+/* 手機教學：步驟標題、示意畫面、說明依序排列 */
+.g-head{display:none}
+@media(max-width:820px){.g-head{display:block}.g-head h2{font-size:23px;min-height:2.4em;margin:0}.g-words>.g-count,.g-words>h2{display:none}.g-main .mock{order:-1;margin-top:0}.m-screen{height:400px}}
