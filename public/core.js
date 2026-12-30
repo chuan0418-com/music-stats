@@ -269,5 +269,13 @@
     return { kind, list: all.filter((r) => r.a.off <= limit).sort((a, b) => plays(b) - plays(a)).slice(0, 12) };
   }
 
-  root.Core = { onThisDay, anniversary, norm, fold, variant, kindOf, sniff, parse, parseDate, dedupe, build, MIN_MS };
+  // 點開歌曲時嵌入的官方播放器。ID 來自匯出檔，格式不對就不嵌
+  function embed(cover, autoplay) {
+    const youtube = [cover.t, cover.v].find((id) => /^[\w-]{11}$/.test(id));
+    if (youtube) return { src: `https://www.youtube-nocookie.com/embed/${youtube}?playsinline=1${autoplay ? '&autoplay=1' : ''}`, height: 200, canAutoplay: true };
+    if (/^[A-Za-z0-9]{22}$/.test(cover.s)) return { src: `https://open.spotify.com/embed/track/${cover.s}`, height: 152 };
+    return null;
+  }
+
+  root.Core = { embed, onThisDay, anniversary, norm, fold, variant, kindOf, sniff, parse, parseDate, dedupe, build, MIN_MS };
 })(typeof self !== 'undefined' ? self : globalThis);

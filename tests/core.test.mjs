@@ -90,3 +90,11 @@ test('往年今日沒有相近日期時改列最接近的', () => {
   assert.equal(far.kind, 'closest'); assert.equal(far.list.length, 1);
   assert.equal(Core.onThisDay([song('2027-01-01T08:00')], now).kind, 'none');
 });
+
+test('播放器優先用 YouTube，格式不對的 ID 不嵌入', () => {
+  const youtube = 'abcdefghijk', spotify = 'A'.repeat(22);
+  assert.match(Core.embed({ t: youtube, v: '', s: spotify }, true).src, /youtube-nocookie\.com\/embed\/abcdefghijk\?.*autoplay=1/);
+  assert.doesNotMatch(Core.embed({ t: '', v: youtube, s: '' }, false).src, /autoplay/);
+  assert.match(Core.embed({ t: '', v: '', s: spotify }, true).src, /open\.spotify\.com\/embed\/track\//);
+  assert.equal(Core.embed({ t: '', v: '"><x', s: '../x' }, true), null);
+});

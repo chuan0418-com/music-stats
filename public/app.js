@@ -72,6 +72,15 @@
     if (!s.basic && s.first - from < 45 * 864e5) out.push(`匯入的紀錄始於 ${ymd(from)}，實際第一次聽到的時間可能更早。`);
     return out.join('');
   }
+  // 範例歌曲是虛構的，不嵌播放器
+  function player(s) {
+    const found = sample ? null : Core.embed(s.cover, $('#autoplay').checked);
+    $('#autoplay-row').hidden = !(found && found.canAutoplay); // Spotify 的播放器只能手動按
+    if (!found) return $('#dlg-player').replaceChildren();
+    const frame = el('iframe'); frame.title = `播放 ${s.title}`; frame.height = found.height;
+    frame.allow = 'autoplay; encrypted-media'; frame.referrerPolicy = 'strict-origin-when-cross-origin'; frame.src = found.src;
+    $('#dlg-player').replaceChildren(frame);
+  }
   function open(s) {
     current = { kind: 'song', s };
     ticket($('#dlg-ticket'), info(s), s); $('#dlg-note').textContent = note(s); $('#share-status').textContent = '';
@@ -79,6 +88,7 @@
     const chart = el('div', 'yr', ...ys.map(([y, n]) => el('div', '', el('span', '', y), el('span', 'track', ...n.map((v, i) => { const b = el('i', ['', 'm', 'y'][i]); b.style.width = (v / top) * 100 + '%'; return b; })), el('span', '', `${int(sum(n))} 次`))));
     $('#dlg-years').replaceChildren(el('h3', '', '各年播放次數'), chart);
     $('#dlg-facts').replaceChildren(...s.n.map((n, i) => n && el('span', '', `${NAMES[i]} ${int(n)} 次`)).filter(Boolean), el('span', '', `最近播放 ${ymd(s.last)}`));
+    player(s);
     $('#dlg').showModal(); $('#dlg').scrollTop = 0;
   }
 
@@ -261,6 +271,9 @@
   $('#wipe').addEventListener('close', () => { if ($('#wipe').returnValue !== 'clear') return; store.set('keep', null); $('#keep').checked = false; send({ type: 'forget' }); send({ type: 'reset' }); });
   $('#share').onclick = () => { const s = current.s, i = info(s); if ($('#hide-time').checked) i.time = week(s.first); shareImage(async () => Card.ticket({ ...i, art: await art(s) }), `初聽-${s.title.replace(/[^\p{L}\p{N}]+/gu, '-').slice(0, 40)}.png`, $('#share-status')); };
   $('#dlg').addEventListener('click', (e) => { if (e.target === $('#dlg')) $('#dlg').close(); });
+  $('#autoplay').checked = store.get('autoplay') !== '0';
+  $('#autoplay').addEventListener('change', (e) => store.set('autoplay', e.target.checked ? null : '0'));
+  $('#dlg').addEventListener('close', () => $('#dlg-player').replaceChildren()); // 關掉彈窗就停止播放
   addEventListener('hashchange', route);
 
   const DEMO = [['青い自転車', '水無瀬アオ', 'YouTube Music', '2024.02.18', '星期日　下午 16:07', 67], ['巷口第七盞燈', '林時雨', 'Spotify', '2022.11.30', '星期三　凌晨 01:12', 208], ['末班車還沒來', '晚風便利店', 'YouTube', '2021.10.03', '星期日　晚上 21:33', 164]];

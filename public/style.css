@@ -266,3 +266,5 @@ dialog .track{background:#0000001f}dialog .track i{background:var(--dark)}dialog
 /* 範例資料提示：固定在畫面底部 */
 .sample-bar{position:sticky;bottom:0;z-index:4;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 18px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--sun);color:var(--dark);font-weight:700}
 .sample-bar .btn.dark{background:var(--dark);border-color:var(--dark);color:#fff}.sample-bar :focus-visible{outline-color:var(--dark)}
+/* 歌曲播放器 */
+#dlg-player iframe{display:block;width:100%;border:0;border-radius:12px;margin-top:14px}
