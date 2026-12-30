@@ -32,7 +32,7 @@
     if (m.type === 'error') { busy = false; return say(m.op === 'save' ? '儲存空間不足，資料未儲存' : m.op === 'load' ? '' : '處理時發生錯誤：' + m.text); }
     if (m.type === 'saved') return say('資料已儲存在此裝置');
     if (m.type === 'forgot') return say('已刪除此裝置上儲存的資料');
-    if (m.type === 'cleared') { data = null; sample = false; draw(); location.hash = '#home'; return say('資料已清除'); }
+    if (m.type === 'cleared') { data = null; sample = false; $('#report').replaceChildren(); draw(); location.hash = '#home'; return say('資料已清除'); }
     if (m.type !== 'result') return;
     busy = false;
     data = m.data; sample = !!m.sample; Covers.set(!sample); shown = 50; year = null; say('');
