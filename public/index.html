@@ -152,6 +152,17 @@
   <button type="button" class="btn dark" id="shot-save">下載圖片</button>
 </dialog>
 
+<dialog id="ext" aria-labelledby="ext-title">
+  <form method="dialog"><button class="x" aria-label="關閉" title="關閉"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></form>
+  <h2 id="ext-title">請用外部瀏覽器開啟</h2>
+  <p>這個 App 內的瀏覽器無法儲存圖片。匯入的紀錄不會帶過去，需在外部瀏覽器重新匯入。</p>
+  <p id="ext-how">點選單「⋯」，選「在瀏覽器中開啟」，或複製連結貼到瀏覽器。</p>
+  <p id="ext-url"></p>
+  <a class="btn dark" id="ext-open">開啟外部瀏覽器</a>
+  <button type="button" class="btn line" id="ext-copy">複製連結</button>
+  <p class="status" id="ext-status" role="status"></p>
+</dialog>
+
 <dialog id="wipe" aria-labelledby="wipe-title" aria-describedby="wipe-text">
   <h2 id="wipe-title">清除全部資料？</h2>
   <p id="wipe-text">匯入的紀錄與儲存在此裝置的資料都會刪除，無法復原。下載的匯出檔不受影響。</p>

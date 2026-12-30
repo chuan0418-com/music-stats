@@ -135,3 +135,9 @@ test('YouTube 播放器附 Spotify 備用', () => {
   assert.match(Core.embed({ t: youtube, v: '', s: spotify }, true).fallback.src, /open\.spotify\.com/);
   assert.equal(Core.embed({ t: youtube, v: '', s: '' }, true).fallback, null);
 });
+
+test('辨認 App 內建瀏覽器', () => {
+  assert.equal(Core.inApp('Mozilla/5.0 (iPhone) Mobile/15E148 Safari Line/14.1.0'), 'line');
+  for (const ua of ['Mobile/15E148 Instagram 300.0', 'Mobile/15E148 Barcelona 320.0', '[FBAN/FBIOS;FBAV/400.0]', 'Linux; Android 14; Pixel 8; wv) Chrome/120']) assert.equal(Core.inApp(ua), 'other');
+  for (const ua of ['(iPhone) Version/17.0 Mobile/15E148 Safari/604.1', '(Linux; Android 14) Chrome/120 Mobile Safari/537.36', '(Windows NT 10.0) Chrome/120 Safari/537.36']) assert.equal(Core.inApp(ua), null);
+});

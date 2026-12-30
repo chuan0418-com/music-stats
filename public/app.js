@@ -12,6 +12,7 @@
   const days = (t) => { const a = new Date(t), b = new Date(); return Math.round((new Date(b.getFullYear(), b.getMonth(), b.getDate()) - new Date(a.getFullYear(), a.getMonth(), a.getDate())) / 864e5); };
   const store = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch { /* 無痕模式 */ } } };
 
+  const inApp = Core.inApp(navigator.userAgent);
   let data = null, sample = false, shown = 50, year = null, current = null, busy = false;
 
   // ---------- 背景處理；直接雙擊開啟 index.html 時退回主執行緒 ----------
@@ -236,6 +237,7 @@
 
   // ---------- 分享 ----------
   async function shareImage(make, name, status) {
+    if (inApp) return $('#ext').showModal();
     status.textContent = '產生圖片中…';
     try {
       const blob = await make(), file = new File([blob], name, { type: 'image/png' });
@@ -245,7 +247,7 @@
       await preview(blob, name); status.textContent = '';
     } catch { status.textContent = '圖片產生失敗，請再試一次'; }
   }
-  // LINE、IG 等 App 內的瀏覽器會忽略程式下載，所以先把圖放到畫面上讓人長按儲存；data: 網址在這些瀏覽器比 blob: 可靠
+  // 不支援分享檔案的瀏覽器：先把圖放到畫面上，可長按或下載
   async function preview(blob, name) {
     const url = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(blob); });
     $('#shot-img').src = url; $('#shot-save').onclick = () => save(blob, name); $('#shot').showModal();
@@ -302,6 +304,16 @@
   $('#share').onclick = () => { const s = current.s, i = info(s); if ($('#hide-time').checked) i.time = week(s.first); shareImage(async () => Card.ticket({ ...i, art: await art(s) }), `初聽-${s.title.replace(/[^\p{L}\p{N}]+/gu, '-').slice(0, 40)}.png`, $('#share-status')); };
   $('#dlg').addEventListener('click', (e) => { if (e.target === $('#dlg')) $('#dlg').close(); });
   $('#shot').addEventListener('click', (e) => { if (e.target === $('#shot')) $('#shot').close(); });
+  if (inApp) {
+    const url = location.origin + location.pathname, android = /Android/i.test(navigator.userAgent);
+    // LINE 認得 openExternalBrowser；Android 其他 App 用 intent 叫出 Chrome；iOS 沒有可靠的跳轉方式，只能請使用者自己開
+    const href = inApp === 'line' ? url + '?openExternalBrowser=1' : android ? `intent://${location.host}${location.pathname}#Intent;scheme=https;package=com.android.chrome;end` : '';
+    if (href) $('#ext-open').href = href; else $('#ext-open').hidden = true;
+    $('#ext-url').textContent = url;
+    $('#ext-copy').onclick = async () => { try { await navigator.clipboard.writeText(url); $('#ext-status').textContent = '已複製連結'; } catch { $('#ext-status').textContent = '無法複製，請長按上方網址'; } };
+    $('#ext').addEventListener('click', (e) => { if (e.target === $('#ext')) $('#ext').close(); });
+    $('#ext').showModal(); // 一進站就提醒，免得匯入完才發現要換瀏覽器重來
+  }
   $('#autoplay').checked = store.get('autoplay') !== '0';
   $('#autoplay').addEventListener('change', (e) => store.set('autoplay', e.target.checked ? null : '0'));
   $('#dlg').addEventListener('close', () => $('#dlg-player').replaceChildren()); // 關掉彈窗就停止播放

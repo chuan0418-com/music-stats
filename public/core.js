@@ -328,5 +328,8 @@
     return spotify;
   }
 
-  root.Core = { embed, onThisDay, anniversary, norm, fold, variant, kindOf, sniff, parse, parseDate, dedupe, build, MIN_MS };
+  // App 內建瀏覽器沒辦法儲存圖片；Barcelona 是 Threads，「; wv)」是 Android 的內嵌網頁
+  function inApp(ua) { return /\bLine\//i.test(ua) ? 'line' : /Instagram|Barcelona|FBAN|FBAV|FB_IAB|MicroMessenger|; wv\)/.test(ua) ? 'other' : null; }
+
+  root.Core = { inApp, embed, onThisDay, anniversary, norm, fold, variant, kindOf, sniff, parse, parseDate, dedupe, build, MIN_MS };
 })(typeof self !== 'undefined' ? self : globalThis);

@@ -283,4 +283,5 @@ dialog{--yt:#282828}#dlg-years{background:#fff;border-radius:12px;padding:0 14px
 .ax-select{display:flex;align-items:center;justify-content:space-between;width:130px;min-height:40px;padding:0 8px 0 12px;border:1px solid #86868b;border-radius:8px}.ax-card{margin:16px 0;padding:14px;border:1px solid #d2d2d7;border-radius:10px}
 .songs .p small{display:block;font-size:inherit;white-space:nowrap}
 #dlg-player .search{display:flex;align-items:center;justify-content:center;min-height:44px;color:inherit;font-weight:700}
+#ext{text-align:center;padding-bottom:16px}#ext h2{font-size:20px;margin-bottom:12px}#ext p{margin-bottom:12px}#ext-url{user-select:all;overflow-wrap:anywhere;font-weight:700}#ext .btn{display:flex;width:100%;justify-content:center;margin-bottom:8px}#ext .btn[hidden]{display:none}
 #shot{text-align:center;padding-bottom:16px}#shot h2{font-size:20px;margin-bottom:12px}#shot img{display:block;margin:0 auto 14px;max-width:100%;max-height:calc(100dvh - 220px);border-radius:10px;-webkit-touch-callout:default}#shot .btn{width:100%;justify-content:center;text-align:center}
