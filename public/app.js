@@ -222,7 +222,7 @@
     const has = !!(data && data.songs.length);
     $$('[data-need-data]').forEach((e) => { e.hidden = !has; }); $('#data').hidden = !has;
     if (!has) return;
-    $('#sample-note').hidden = !sample; $('#keep').closest('label').hidden = sample;
+    $('#keep').closest('label').hidden = sample;
     $('#keep-ask').hidden = sample || !!store.get('keep'); $('#keep-top').checked = false; $('#keep-ask-text').textContent = KEEP_ASK;
     $('#songs-sum').textContent = `共 ${int(data.songs.length)} 首歌曲`; today(); mosaic();
     const y = $('#year').value; $('#year').replaceChildren(new Option('全部年份', ''), ...Object.keys(data.years).sort((a, b) => b - a).map((v) => new Option(v + ' 年', v))); $('#year').value = data.years[y] ? y : '';
@@ -236,6 +236,7 @@
     $$('.view').forEach((e) => { e.hidden = e.id !== 'v-' + v; });
     $$('nav a').forEach((a) => { a.getAttribute('href') === '#' + v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
     if (data && data.songs.length) $('#data').hidden = v === 'guide' || v === 'home';
+    $('#sample-bar').hidden = !(sample && (v === 'songs' || v === 'recap'));
     if (v === 'songs') songs(); if (v === 'recap') recap();
     if (lastView !== null && lastView !== v) { scrollTo(0, 0); $('#main').focus({ preventScroll: true }); }
     lastView = v;

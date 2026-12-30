@@ -88,7 +88,6 @@
   <label class="check keep-ask" id="keep-ask" hidden><input type="checkbox" id="keep-top"><span id="keep-ask-text"></span></label>
   <details id="today" class="today" open><summary><h2 id="today-t"><span id="today-when"></span><span class="long">第一次聽到的歌曲</span> <small id="today-n"></small></h2></summary><div class="strip" id="today-l" tabindex="0" role="group" aria-labelledby="today-t"></div></details>
   <h2 class="find">搜尋歌曲</h2>
-  <p class="notice" id="sample-note" hidden>目前顯示的是範例資料，歌名與歌手皆為虛構。</p>
   <div class="filters">
     <input id="q" type="search" placeholder="搜尋歌名或歌手" aria-label="搜尋歌名或歌手" autocomplete="off">
     <select id="year" aria-label="年份"></select>
@@ -124,6 +123,7 @@
     <p>系統會依歌名與歌手自動合併同一首歌，現場、翻唱、伴奏等版本則分開計算。少數歌曲可能合併錯誤或未合併。</p>
     <p>時間依裝置的時區顯示。YouTube 的 HTML 檔僅記錄匯出時的當地時間，在其他時區查看可能有誤差。</p></details>
 </section>
+<div class="sample-bar" id="sample-bar" hidden><span>目前是虛構的範例資料</span><a class="btn dark" href="#home">換成我的資料</a></div>
 </main>
 
 <footer class="wrap foot"><p>本網站與 Spotify、YouTube、Google 無關。專輯封面由 Spotify 與 YouTube 提供，版權屬原權利人所有。</p></footer>
