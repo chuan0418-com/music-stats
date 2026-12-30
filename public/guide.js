@@ -218,12 +218,13 @@
       const hit = box.querySelector('.m-over:not(.leaving) .hit, .m-page:not(.leaving) .hit'); if (!hit || !list || !list.contains(hit)) return;
       const spot = () => { let y = 0; for (let e = hit; e && e !== list; e = e.offsetParent) y += e.offsetTop; return y; }; // 不受轉場位移影響
       const check = () => {
+        if (!list.clientHeight) return; // 教學頁還沒顯示，量不到位置
         const y = spot(), h = hit.offsetHeight, below = y + h > list.scrollTop + list.clientHeight - 6, above = y < list.scrollTop + 2, off = below || above, had = !cue.hidden && document.activeElement === cue;
         cue.hidden = !off; cue.classList.toggle('up', above); cue.firstChild.textContent = above ? '往上捲動' : '往下捲動'; hit.classList.toggle('far', off);
         if (had && !off) hit.focus({ preventScroll: true });
       };
       cue.onclick = () => glide(list, spot() - list.clientHeight * 0.45);
-      list.addEventListener('scroll', check, { passive: true }); watch = () => list.removeEventListener('scroll', check); check();
+      list.addEventListener('scroll', check, { passive: true }); const sized = new ResizeObserver(check); sized.observe(list); watch = () => { list.removeEventListener('scroll', check); sized.disconnect(); }; check();
     }
     return { box, show, cue };
   }
