@@ -106,9 +106,13 @@
   function today() {
     const near = data.songs.map((s) => ({ s, a: Core.anniversary(s.first, Date.now()) })).filter((r) => r.a && r.a.off <= 3), hit = near.filter((r) => !r.a.off), use = (hit.length ? hit : near).sort((a, b) => sum(b.s.n) - sum(a.s.n)).slice(0, 12);
     $('#today').hidden = !use.length;
-    $('#today-t').textContent = hit.length ? '往年今日第一次聽到的歌曲' : '往年此時第一次聽到的歌曲';
+    $('#today-when').textContent = hit.length ? '往年今日' : '往年此時'; $('#today-n').textContent = `${use.length} 首`;
     $('#today-l').replaceChildren(...use.map(({ s, a }) => mini(s, `${a.ago} 年前・${ymd(s.first).slice(5)}`)));
   }
+  // 往年今日在手機上預設收合，寬畫面固定展開
+  const narrow = matchMedia('(max-width:560px)');
+  const fold = () => { $('#today').open = !narrow.matches; $('#today summary').tabIndex = narrow.matches ? 0 : -1; };
+  narrow.addEventListener('change', fold); fold();
   function mosaic() {
     const best = [...data.songs].sort((a, b) => sum(b.n) - sum(a.n)).slice(0, 36);
     $('#mosaic').replaceChildren(...Array.from({ length: 36 }, (_, i) => Covers.tile(best[i % best.length], 'sq')));

@@ -227,3 +227,19 @@ dialog .track{background:#0000001f}dialog .track i{background:var(--dark)}dialog
 /* 說明文字疊在同一格，以最長的一步決定高度 */
 .g-text{display:grid;margin-bottom:22px}.g-text>*{grid-area:1/1;min-width:0;display:flex;flex-direction:column}.g-text>*>*{margin-block:0 12px}.g-text .g-act{margin-block:auto 0;padding-top:6px}.g-spare{visibility:hidden;pointer-events:none}
 @media(max-width:820px){.g-text{margin-bottom:0}}
+
+/* 往年今日 */
+.today summary{list-style:none;padding:0}.today summary::-webkit-details-marker{display:none}.today h2 small{display:none}
+@media(min-width:561px){.today summary{pointer-events:none;cursor:default}}
+/* 手機搜尋頁：第一屏就看得到歌曲 */
+@media(max-width:560px){
+.m-tiles,.mosaic::after,.find{display:none}
+.mosaic-text{position:static;flex-direction:row;align-items:center;gap:10px;padding-block:10px}.mosaic-text h1{font-size:22px}.mosaic-text p{margin:0;font-size:14px}.mosaic-text .btn.dark{margin-inline-start:auto;min-height:44px;padding-inline:14px}
+#v-songs>.wrap{padding-block:12px 20px}
+.today{margin-bottom:10px;background:var(--soft);border-radius:10px}.today summary{display:flex;align-items:center;justify-content:space-between;min-height:44px;padding:0 12px;cursor:pointer}.today summary::after{content:"";width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;rotate:45deg;translate:0 -2px}.today[open] summary::after{rotate:225deg;translate:0 2px}
+.today h2{font-size:16px}.today h2 .long{display:none}.today h2 small{display:inline;font-size:14px;font-weight:400;margin-inline-start:6px}.today .strip{padding-inline:12px}
+#sample-note{margin:0 0 8px;padding:4px 10px;font-size:13px}
+.filters{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:6px;margin-block:0 8px}.filters input{grid-column:1/-1}.filters select{padding:0 4px;width:100%}
+.tools{flex-wrap:nowrap}.tools p{font-size:13px;line-height:1.4}.seg{flex:none}.seg button{padding:0 12px}
+.songs{margin-top:4px}
+}
