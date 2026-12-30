@@ -104,12 +104,10 @@
   const mini = (s, sub) => { const b = el('button', 'mini', Covers.tile(s), el('b', '', s.title), el('span', '', sub)); b.type = 'button'; b.onclick = () => open(s); return b; };
   // 往年今日：同月同日沒有的話，放寬到前後三天
   function today() {
-    const now = new Date(), y = now.getFullYear();
-    const off = (s) => { const f = new Date(s.first); if (f.getFullYear() === y) return 99; return Math.min(...[-1, 0, 1].map((k) => Math.abs(Math.round((new Date(y + k, f.getMonth(), f.getDate()) - new Date(y, now.getMonth(), now.getDate())) / 864e5)))); };
-    const near = data.songs.map((s) => ({ s, o: off(s) })).filter((r) => r.o <= 3), hit = near.filter((r) => !r.o), use = (hit.length ? hit : near).sort((a, b) => sum(b.s.n) - sum(a.s.n)).slice(0, 12);
+    const near = data.songs.map((s) => ({ s, a: Core.anniversary(s.first, Date.now()) })).filter((r) => r.a && r.a.off <= 3), hit = near.filter((r) => !r.a.off), use = (hit.length ? hit : near).sort((a, b) => sum(b.s.n) - sum(a.s.n)).slice(0, 12);
     $('#today').hidden = !use.length;
     $('#today-t').textContent = hit.length ? '往年今日第一次聽到的歌曲' : '往年此時第一次聽到的歌曲';
-    $('#today-l').replaceChildren(...use.map(({ s }) => mini(s, `${y - new Date(s.first).getFullYear()} 年前・${ymd(s.first).slice(5)}`)));
+    $('#today-l').replaceChildren(...use.map(({ s, a }) => mini(s, `${a.ago} 年前・${ymd(s.first).slice(5)}`)));
   }
   function mosaic() {
     const best = [...data.songs].sort((a, b) => sum(b.n) - sum(a.n)).slice(0, 36);

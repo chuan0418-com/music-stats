@@ -245,5 +245,16 @@
     return { songs: list, years, sources, total: plays.length };
   }
 
-  root.Core = { norm, fold, variant, kindOf, sniff, parse, parseDate, dedupe, build, MIN_MS };
+  // 往年今日：找最接近 now 的週年日（去年、今年、明年的 now 對照），回傳相差天數與第幾週年
+  function anniversary(first, now) {
+    const f = new Date(first), d = new Date(now), y = d.getFullYear(), today = new Date(y, d.getMonth(), d.getDate());
+    let best = null;
+    for (const k of [-1, 0, 1]) {
+      const ago = y + k - f.getFullYear(), off = Math.abs(Math.round((new Date(y + k, f.getMonth(), f.getDate()) - today) / 864e5));
+      if (ago > 0 && (!best || off < best.off)) best = { off, ago };
+    }
+    return best;
+  }
+
+  root.Core = { anniversary, norm, fold, variant, kindOf, sniff, parse, parseDate, dedupe, build, MIN_MS };
 })(typeof self !== 'undefined' ? self : globalThis);

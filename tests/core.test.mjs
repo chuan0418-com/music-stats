@@ -50,3 +50,10 @@ test('看過範例資料後新增檔案，不會蓋掉裝置上儲存的紀錄',
   delete globalThis.indexedDB;
   assert.deepEqual(r.data.songs.map((s) => s.title), ['舊歌', '新歌']);
 });
+test('往年今日：跨年的前後幾天，年數照週年日算', () => {
+  const at = (...a) => new Date(...a).getTime(), now = at(2026, 11, 30);
+  assert.deepEqual(Core.anniversary(at(2024, 0, 1), now), { off: 2, ago: 3 });
+  assert.deepEqual(Core.anniversary(at(2024, 11, 30), now), { off: 0, ago: 2 });
+  assert.ok(Core.anniversary(at(2026, 11, 31), at(2027, 0, 1)).off > 3); // 昨天才第一次聽到
+  assert.ok(Core.anniversary(now, now).off > 3);
+});
