@@ -49,7 +49,7 @@
   function add(files) {
     files = [...files]; if (!files.length || busy) return;
     busy = true; say('讀取檔案中…'); $('#report').replaceChildren();
-    send({ type: 'add', files, replace: sample });
+    send({ type: 'add', files, replace: sample, keep: $('#keep').checked });
   }
 
   // ---------- 車票 ----------

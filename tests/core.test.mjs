@@ -39,3 +39,14 @@ test('錯誤檔案有說明', async () => {
   assert.equal(r.report.length, 3); assert.ok(r.report.every((x) => x.error)); assert.equal(r.data, null);
 });
 test('範例資料可以建立', () => { const d = Core.build(makeSample()); assert.ok(d.songs.length >= 12); });
+test('看過範例資料後新增檔案，不會蓋掉裝置上儲存的紀錄', async () => {
+  const store = new Map();
+  globalThis.indexedDB = { open() { const r = {}; queueMicrotask(() => { r.result = { close() {}, transaction() { const t = {}; queueMicrotask(() => t.oncomplete()); t.objectStore = () => ({ put: (v, k) => ({ result: store.set(k, v) }), get: (k) => ({ result: store.get(k) }) }); return t; } }; r.onsuccess(); }); return r; } };
+  let r; const h = Engine.create((m) => { if (m.type === 'result') r = m; });
+  const file = (ts, n) => new File([JSON.stringify([S(ts, n, 'A', 200000)])], 'Streaming_History_Audio_0.json');
+  await h({ type: 'add', files: [file('2022-01-01T00:00:00Z', '舊歌')] }); await h({ type: 'save' });
+  await h({ type: 'plays', plays: makeSample() });
+  await h({ type: 'add', files: [file('2023-01-01T00:00:00Z', '新歌')], replace: true, keep: true });
+  delete globalThis.indexedDB;
+  assert.deepEqual(r.data.songs.map((s) => s.title), ['舊歌', '新歌']);
+});

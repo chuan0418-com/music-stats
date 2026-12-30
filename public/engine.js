@@ -81,7 +81,7 @@
     }
     return async (m) => {
       try {
-        if (m.type === 'add') { if (m.replace) plays = []; await add(m.files); }
+        if (m.type === 'add') { if (m.replace) plays = (m.keep && (await db('readonly', (s) => s.get('plays')))) || []; await add(m.files); }
         else if (m.type === 'plays') { plays = m.plays; done({ sample: true }); }
         else if (m.type === 'reset') { plays = []; post({ type: 'cleared' }); }
         else if (m.type === 'save') { await db('readwrite', (s) => s.put(plays, 'plays')); post({ type: 'saved' }); }
