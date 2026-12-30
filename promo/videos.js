@@ -1,4 +1,4 @@
-/* 十支 9:16 宣傳短片。每支是一個 draw(t) 函式，畫面只由時間決定，才能逐格輸出。
+/* 9:16 宣傳短片。每支是一個 draw(t) 函式，畫面只由時間決定，才能逐格輸出。
    重要文字放在 y 230–1500，避開 Reels 的介面。歌曲資料全部來自網站的虛構範例。 */
 (function () {
   const W = 1080, H = 1920, URL_TEXT = 'your-music-stats.pages.dev';
@@ -78,22 +78,42 @@
   function mountains(y, color) { c.fillStyle = color; c.beginPath(); c.moveTo(0, H); for (const [x, h] of [[0, 60], [150, -20], [290, 50], [470, -60], [660, 55], [820, -5], [1080, 70]]) c.lineTo(x, y + h); c.lineTo(W, H); c.fill(); }
 
   // 每支片尾相同：名稱、一句話、網址
-  function outro(t, from, color = O) {
+  function outro(t, from, color = O, paint = () => bg(color)) {
     const k = ease(p(t, from, 0.45)); if (!k) return;
-    c.save(); c.translate(0, (1 - k) * H); bg(color);
+    c.save(); c.translate(0, (1 - k) * H); paint();
     const ink = color === NAVY || color === INK ? WHITE : INK;
     text('初聽', 540, 650, 230, { color: ink });
     rise(t, from + 0.35, '找回每首歌', 540, 820, 70, { color: ink });
     rise(t, from + 0.45, '第一次響起的那一天', 540, 920, 70, { color: ink });
     const u = back(p(t, from + 0.75)); if (u) at(540, 1100, u, 0, () => { box(-440, -70, 880, 140, 24, WHITE); text(URL_TEXT, 0, 18, 52, { max: 820 }); });
-    rise(t, from + 1, '連結在個人檔案', 540, 1270, 42, { color: ink, weight: 700 });
     mountains(1600, color === O ? '#d94f17' : O); train(1640, 300 + (t - from) * 170);
     c.restore();
   }
   const note = (color = INK) => text('畫面為虛構的範例資料', 540, 1590, 28, { color, weight: 500, alpha: 0.7 });
   const head = (t, a, b, color = INK, y = 330) => { rise(t, 0.05, a, 540, y, 84, { color }); rise(t, 0.3, b, 540, y + 112, 84, { color }); };
 
-  // ---------- 十支 ----------
+  function wall(t) {
+    bg(INK);
+    for (let k = 0; k < 40; k++) {
+      const col = k % 5, row = Math.floor(k / 5), s = back(p(t, 0.1 + ((k * 7) % 40) * 0.05, 0.4)); if (!s) continue;
+      const y = ((row * 250 + t * (col % 2 ? -45 : 45)) % 2000 + 2000) % 2000 - 80;
+      at(col * 216 + 108, y + 108, s, 0, () => cover((k % 24), -104, -104, 208, 14));
+    }
+  }
+  function recap(t, ink = INK) {
+    rise(t, 0.05, `你的 ${year}，`, 540, 330, 84, { color: ink }); rise(t, 0.35, '是什麼聲音？', 540, 442, 84, { color: ink });
+    rise(t, 1.1, String(Math.round(thisYear.length * ease(p(t, 1.1, 1.8)))), 540, 720, 250, { color: ink });
+    rise(t, 1.3, '次播放', 540, 810, 56, { color: ink });
+    const k = back(p(t, 3, 0.6)); if (k) at(540, 940, k, 0, () => { box(-440, -75, 880, 150, 30, NAVY); text(`最常在${ride}聽歌`, 0, 24, 66, { color: SUN }); });
+    top.forEach(({ s }, n) => {
+      const q = ease(p(t, 4.3 + n * 0.5, 0.6)); if (!q) return;
+      const y = 1055 + n * 150, x = 100 + (1 - q) * 1100;
+      box(x, y, 880, 136, 22, WHITE); text(String(n + 1), x + 60, y + 90, 64, { color: RED }); cover(s.i, x + 115, y + 14, 108, 12);
+      text(s.n, x + 250, y + 65, 46, { align: 'left', max: 600 }); text(s.a, x + 250, y + 112, 30, { align: 'left', weight: 500, color: MUTE, max: 600 });
+    });
+  }
+
+  // ---------- 各支短片 ----------
   const list = [
     { slug: '車票', bpm: 84, key: 0, length: 12, draw(t) {
       const s = byName('海線慢車'); bg(O);
@@ -130,11 +150,7 @@
     { slug: '封面牆', bpm: 112, key: 2, length: 11, draw(t) {
       bg(INK);
       const zoom = ease(p(t, 4, 0.8)), pick = byName('紙飛機俱樂部') || byName('颱風假');
-      for (let k = 0; k < 40; k++) {
-        const col = k % 5, row = Math.floor(k / 5), s = back(p(t, 0.1 + ((k * 7) % 40) * 0.05, 0.4)); if (!s) continue;
-        const y = ((row * 250 + t * (col % 2 ? -45 : 45)) % 2000 + 2000) % 2000 - 80;
-        at(col * 216 + 108, y + 108, s, 0, () => cover((k % 24), -104, -104, 208, 14));
-      }
+      wall(t);
       c.fillStyle = `rgba(27,21,18,${0.3 + 0.55 * zoom})`; c.fillRect(0, 0, W, H);
       if (zoom < 1) { c.save(); c.globalAlpha = 1 - zoom; box(60, 760, 960, 330, 30, O); head(t, '你聽過的每一首歌', '排成一面牆', INK, 890); c.restore(); }
       if (zoom) {
@@ -165,16 +181,7 @@
     } },
     { slug: '年度回顧', bpm: 118, key: 7, length: 12, draw(t) {
       bg(O);
-      rise(t, 0.05, `你的 ${year}，`, 540, 330, 84); rise(t, 0.35, '是什麼聲音？', 540, 442, 84);
-      rise(t, 1.1, String(Math.round(thisYear.length * ease(p(t, 1.1, 1.8)))), 540, 720, 250);
-      rise(t, 1.3, '次播放', 540, 810, 56);
-      const k = back(p(t, 3, 0.6)); if (k) at(540, 940, k, 0, () => { box(-440, -75, 880, 150, 30, NAVY); text(`最常在${ride}聽歌`, 0, 24, 66, { color: SUN }); });
-      top.forEach(({ s }, n) => {
-        const q = ease(p(t, 4.3 + n * 0.5, 0.6)); if (!q) return;
-        const y = 1055 + n * 150, x = 100 + (1 - q) * 1100;
-        box(x, y, 880, 136, 22, WHITE); text(String(n + 1), x + 60, y + 90, 64, { color: RED }); cover(s.i, x + 115, y + 14, 108, 12);
-        text(s.n, x + 250, y + 65, 46, { align: 'left', max: 600 }); text(s.a, x + 250, y + 112, 30, { align: 'left', weight: 500, color: MUTE, max: 600 });
-      });
+      recap(t);
       note(); outro(t, 8.8, NAVY);
     } },
     { slug: '搜尋', bpm: 100, key: -1, length: 12, draw(t) {
@@ -221,6 +228,11 @@
       rise(t, 6.2, '你猜得到自己的嗎？', 540, 1545, 52);
       note();
       outro(t, 8.8);
+    } },
+    { slug: '年度回顧-封面牆', bpm: 118, key: 7, length: 12, draw(t) {
+      const dim = () => { wall(t); c.fillStyle = 'rgba(27,21,18,0.74)'; c.fillRect(0, 0, W, H); };
+      dim(); recap(t, WHITE);
+      box(300, 1550, 480, 56, 28, INK); note(WHITE); outro(t, 8.8, INK, dim);
     } },
   ];
 
