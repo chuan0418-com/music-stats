@@ -111,7 +111,7 @@
   // 往年今日在手機上預設收合，寬畫面固定展開
   const narrow = matchMedia('(max-width:560px)');
   const fold = () => { $('#today').open = !narrow.matches; $('#today summary').tabIndex = narrow.matches ? 0 : -1; };
-  narrow.addEventListener('change', fold); fold();
+  narrow.addEventListener('change', () => { fold(); if (data && location.hash === '#recap') recap(); }); fold();
   function mosaic() {
     const best = [...data.songs].sort((a, b) => sum(b.n) - sum(a.n)).slice(0, 36);
     $('#mosaic').replaceChildren(...Array.from({ length: 36 }, (_, i) => Covers.tile(best[i % best.length], 'sq')));
@@ -156,12 +156,17 @@
   }
   function calendar(y, days, out) {
     const start = new Date(+y, 0, 1), lead = start.getDay(), last = new Date(+y, 11, 31), m = Math.max(1, ...Object.values(days)), W = 15;
-    const g = svg('svg', { viewBox: `0 0 ${54 * W} ${7 * W + 22}`, width: 54 * W, class: 'cal', role: 'img', 'aria-label': `${y} 年每天的播放次數，有 ${Object.keys(days).length} 天聽了歌，最多一天 ${m} 次` });
+    // 手機改成一個月一格、兩欄直排，格子才夠大
+    const byMonth = narrow.matches, wide = 7 * W + 12, tall = 6 * W + 26;
+    const g = svg('svg', { viewBox: byMonth ? `0 0 ${2 * wide - 12} ${6 * tall}` : `0 0 ${54 * W} ${7 * W + 22}`, width: byMonth ? '100%' : 54 * W, class: 'cal', role: 'img', 'aria-label': `${y} 年每天的播放次數，有 ${Object.keys(days).length} 天聽了歌，最多一天 ${m} 次` });
     let k = lead;
     for (const d = new Date(start); d <= last; d.setDate(d.getDate() + 1), k++) {
-      const n = days[d.getTime()] || 0, x = Math.floor(k / 7) * W;
-      if (d.getDate() === 1) g.append(svg('text', { x, y: 13 }, `${d.getMonth() + 1} 月`));
-      g.append(svg('rect', { x, y: 20 + (k % 7) * W, width: 12, height: 12, rx: 3, class: n ? 'on' : 'off', 'fill-opacity': n ? (0.25 + 0.75 * Math.sqrt(n / m)).toFixed(2) : 1, 'data-t': d.getTime(), 'data-n': n }));
+      const n = days[d.getTime()] || 0, month = d.getMonth();
+      const left = byMonth ? (month % 2) * wide : 0, top = byMonth ? Math.floor(month / 2) * tall : 0;
+      const x = byMonth ? left + d.getDay() * W : Math.floor(k / 7) * W;
+      const row = byMonth ? Math.floor((d.getDate() - 1 + new Date(+y, month, 1).getDay()) / 7) : k % 7;
+      if (d.getDate() === 1) g.append(svg('text', { x: byMonth ? left : x, y: top + 13 }, `${month + 1} 月`));
+      g.append(svg('rect', { x, y: top + 20 + row * W, width: 12, height: 12, rx: 3, class: n ? 'on' : 'off', 'fill-opacity': n ? (0.25 + 0.75 * Math.sqrt(n / m)).toFixed(2) : 1, 'data-t': d.getTime(), 'data-n': n }));
     }
     const show = (e) => { const c = e.target.closest('rect'); if (c) out.textContent = `${ymd(+c.dataset.t)}：${+c.dataset.n ? int(+c.dataset.n) + ' 次' : '沒有紀錄'}`; };
     g.addEventListener('pointermove', show); g.addEventListener('click', show);
@@ -179,7 +184,7 @@
     const share = (cls) => { const b = el('button', 'btn ' + cls, '匯出圖片'), st = el('p', 'status'); b.type = 'button'; st.setAttribute('role', 'status'); b.onclick = () => shareImage(async () => Card.year({ year, total: int(total), ride: rd.name, rideNote: `${rd.pct}% 的播放在${rd.when}`, songs: await Promise.all(ts.map(async (x) => ({ title: x.s.title, artist: who(x.s), art: await art(x.s) }))), fresh: `新歌 ${int(r.fresh)} 首` }), `初聽-${year}.png`, st); return el('div', '', b, st); };
     const collage = el('div', 'collage', ...all.slice(0, 9).map((x) => Covers.tile(x.s, 'sq'))); collage.setAttribute('aria-hidden', 'true');
     const say2 = el('p', 'fine', '選取日期可查看當天的播放次數'); say2.setAttribute('aria-live', 'polite');
-    const scroll = el('div', 'cal-box', calendar(year, r.days, say2)); scroll.tabIndex = 0; scroll.setAttribute('role', 'group'); scroll.setAttribute('aria-label', '全年日曆，可左右捲動');
+    const scroll = el('div', 'cal-box', calendar(year, r.days, say2)); scroll.tabIndex = 0; scroll.setAttribute('role', 'group'); scroll.setAttribute('aria-label', narrow.matches ? '全年日曆' : '全年日曆，可左右捲動');
     const split = el('div', 'split', ...r.n.map((n, i) => { const b = el('i', ['', 'm', 'y'][i]); b.style.width = (n / total) * 100 + '%'; return b; })); split.setAttribute('aria-hidden', 'true');
     const key = el('ul', 'key', ...r.n.map((n, i) => n > 0 && el('li', '', el('i', ['', 'm', 'y'][i]), `${NAMES[i]} ${Math.round((n / total) * 100)}%`)));
     const big = one && el('button', 'champ', Covers.tile(one.s, 'lg'), el('span', '', el('small', '', '最常聽的歌曲'), el('b', '', one.s.title), el('span', '', who(one.s)), el('strong', '', `${int(one.n)} 次`))); if (big) { big.type = 'button'; big.onclick = () => open(one.s); }
