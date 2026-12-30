@@ -173,6 +173,18 @@
     },
   };
 
+  // Apple 的頁面沒有逐一比對過實際介面，只放重點按鈕
+  const apple = (label) => () => [part(true, 'm-drop', label)];
+  GUIDES.apple = {
+    name: 'Apple Music', wait: '最長需 7 天',
+    steps: [
+      { t: '前往 Apple 資料與隱私權', b: '按下方按鈕開啟，使用聽音樂的 Apple 帳戶登入。', link: ['開啟 Apple 資料與隱私權', 'https://privacy.apple.com/'], m: apple('要求取得資料副本') },
+      { t: '申請資料', b: '選擇「要求取得資料副本」，只勾選「Apple 媒體服務資訊」，再送出申請。', tip: '英文介面的名稱為 Apple Media Services information。', m: apple('Apple 媒體服務資訊') },
+      { t: '下載檔案', b: '收到通知信後回到同一頁面下載 ZIP。若分成多個檔案，請全部下載。', m: apple('下載') },
+      { t: '匯入檔案', b: '無須解壓縮，直接選取下載的 ZIP。', end: true, m: upload },
+    ],
+  };
+
   // ---------- 轉場 ----------
   const EASE = 'cubic-bezier(.2,0,0,1)', still = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
   const anim = (e, frames, ms, o) => (still() ? null : e.animate(frames, { duration: ms, easing: EASE, fill: 'both', ...o }));

@@ -1,6 +1,6 @@
 # 初聽
 
-上傳 Spotify 和 YouTube Music 的匯出檔，查詢第一次聽到每首歌的時間，附往年今日、封面牆、年度回顧和分享圖。
+上傳 Spotify、YouTube Music 和 Apple Music 的匯出檔，查詢第一次聽到每首歌的時間，附往年今日、封面牆、年度回顧和分享圖。
 
 純靜態網頁，沒有伺服器、沒有建置步驟、沒有第三方套件。檔案只在使用者的瀏覽器裡處理。對外連線只有下載專輯封面，以及點開歌曲時載入 YouTube 或 Spotify 的播放器。
 
@@ -37,11 +37,12 @@ npm run deploy   # 部署到 Cloudflare Pages，第一次會要求登入
 
 - Spotify 長期串流播放記錄（新版、舊版 `endsong`）和帳戶資料（只有過去一年）
 - Google Takeout 的觀看記錄或「我的活動」，JSON 和 HTML 都可以
+- Apple 媒體服務資訊裡的 `Apple Music - Play History Daily Tracks.csv`（ZIP 裡的 ZIP 會自動打開）。欄位依開源解析器整理，尚未用真實匯出檔驗證
 - 可以分次上傳，重疊的紀錄不會重複計算
 
 ## 計算規則
 
-- Spotify 只算播放滿 30 秒的歌。YouTube 沒有播放長度，跳過的也會算進去。
+- Spotify 只算播放滿 30 秒的歌。YouTube 沒有播放長度，跳過的也會算進去。Apple Music 依每日紀錄的次數計算、平均每次滿 30 秒才算，時間只到小時。
 - 一般 YouTube 影片只收看起來是音樂的：在 YouTube Music 播過、對得上已知歌曲，或標題有 MV、歌詞等字樣。
 - 同一首歌用歌名和歌手比對，忽略繁簡、大小寫和標點。現場、翻唱、伴奏、管樂改編等版本分開計算。
 - 合併規則在 `core.js` 的 `groupSongs` 和 `VARIANTS`。

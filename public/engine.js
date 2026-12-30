@@ -28,13 +28,26 @@
     }
     return out;
   }
-  async function zipText(file, e) {
+  async function zipStream(file, e) {
     if (e.size > LIMIT) throw new Error('檔案過大，瀏覽器無法處理');
     const h = new DataView(await file.slice(e.at, e.at + 30).arrayBuffer());
     const s = e.at + 30 + h.getUint16(26, true) + h.getUint16(28, true), blob = file.slice(s, s + e.csize);
-    if (e.method === 0) return blob.text();
+    if (e.method === 0) return new Response(blob);
     if (e.method !== 8) throw new Error('不支援此壓縮格式');
-    return new Response(blob.stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+    return new Response(blob.stream().pipeThrough(new DecompressionStream('deflate-raw')));
+  }
+  const zipText = async (file, e) => (await zipStream(file, e)).text();
+
+  // Apple 的匯出檔是 ZIP 裡再包 Apple_Media_Services.zip
+  const INNER = /Apple[ _]?Media[ _]?Services[^/]*\.zip$/i;
+  async function collect(file, depth = 0) {
+    let found = [];
+    for (const e of await zipEntries(file)) {
+      const kind = Core.kindOf(e.name);
+      if (kind) found.push({ ...e, kind, file });
+      else if (depth < 2 && INNER.test(e.name)) found = found.concat(await collect(await (await zipStream(file, e)).blob(), depth + 1));
+    }
+    return found;
   }
 
   // ---------- 這台裝置上的保存（使用者勾選才會用到） ----------
@@ -57,18 +70,19 @@
           const sig = new Uint8Array(await f.slice(0, 4).arrayBuffer());
           if (sig[0] === 0x50 && sig[1] === 0x4b) {
             post({ type: 'progress', text: `開啟 ${f.name}` });
-            const all = await zipEntries(f), want = all.map((e) => ({ ...e, kind: Core.kindOf(e.name) })).filter((e) => e.kind);
+            const want = await collect(f);
             // 同一包已有觀看記錄時，不必再讀「我的活動」
             const has = want.some((e) => e.kind === 'youtube');
             for (const e of want) if (!(has && e.kind === 'activity')) {
               post({ type: 'progress', text: `讀取 ${e.name.split('/').pop()}` });
-              try { take(Core.parse(await zipText(f, e), e.kind) || []); }
+              try { take(Core.parse(await zipText(e.file, e), e.kind) || []); }
               catch (x) { report.push({ file: e.name.split('/').pop(), error: x instanceof SyntaxError ? 'JSON 不完整，請重新匯出，或改選 HTML 格式' : x.message }); }
             }
-            if (!want.length) { report.push({ file: f.name, error: '檔案中沒有播放紀錄。Spotify 請選擇「長期串流播放記錄」，YouTube 請選擇「觀看記錄」' }); continue; }
+            if (!want.length) { report.push({ file: f.name, error: '檔案中沒有播放紀錄。Spotify 請選擇「長期串流播放記錄」，YouTube 請選擇「觀看記錄」，Apple Music 請選擇「Apple 媒體服務資訊」' }); continue; }
           } else if (sig[0] === 0x1f && sig[1] === 0x8b) { report.push({ file: f.name, error: '不支援 .tgz，請在 Google 匯出改選 .zip 重新匯出' }); continue; }
           else {
             post({ type: 'progress', text: `讀取 ${f.name}` });
+            if (/Play Activity.*\.csv$/i.test(f.name)) { report.push({ file: f.name, error: '這個檔案沒有歌手資料，請改選整個 ZIP' }); continue; }
             const p = Core.parse(await f.text(), Core.kindOf(f.name));
             if (!p) { report.push({ file: f.name, error: '無法辨識此檔案，請選擇原始的 ZIP 檔' }); continue; }
             take(p);

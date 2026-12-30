@@ -8,7 +8,7 @@ const sp = (r) => Core.parse(JSON.stringify(r), 'spotify'), yt = (r) => Core.par
 
 test('MV、Topic、Spotify 合併，並取最早的一次', () => {
   const d = Core.build([...sp([S('2022-04-22T10:00:00Z', '夜裡的歌', '測試歌手', 200000)]), ...yt([Y('2021-10-03T13:33:55Z', '測試歌手【夜里的歌】Official Music Video', '測試歌手頻道', 'aaaaaaaaaaa'), Y('2023-01-01T00:00:00Z', '夜裡的歌', '測試歌手 - Topic', 'bbbbbbbbbbb', 'YouTube Music')])]);
-  assert.equal(d.songs.length, 1); assert.equal(d.songs[0].first, Date.parse('2021-10-03T13:33:55Z')); assert.equal(d.songs[0].on, 'Y'); assert.deepEqual(d.songs[0].n, [1, 1, 1]);
+  assert.equal(d.songs.length, 1); assert.equal(d.songs[0].first, Date.parse('2021-10-03T13:33:55Z')); assert.equal(d.songs[0].on, 'Y'); assert.deepEqual(d.songs[0].n, [1, 1, 1, 0]);
 });
 test('伴奏版不合併，olive 不會被當成 live', () => {
   const d = Core.build(yt([Y('2022-01-01T00:00:00Z', '夜裡的歌', '歌手 - Topic', 'aaaaaaaaaaa', 'YouTube Music'), Y('2022-01-02T00:00:00Z', '夜裡的歌（伴奏）', '歌手', 'bbbbbbbbbbb', 'YouTube Music')]));
@@ -22,6 +22,31 @@ test('新舊匯出與基本版重疊時不重複計算，循環播放要保留',
   const full = sp([S('2022-09-17T04:54:29Z', 'X', 'Y', 200000), S('2022-09-17T04:54:28Z', 'X', 'Y', 200000), S('2022-09-17T04:57:49Z', 'X', 'Y', 200000)]);
   const basic = Core.parse(JSON.stringify([{ endTime: '2022-09-17 04:54', artistName: 'Y', trackName: 'X', msPlayed: 200000 }, { endTime: '2022-09-18 04:54', artistName: 'Y', trackName: 'X', msPlayed: 200000 }]), 'spotify-basic');
   assert.equal(Core.dedupe([...full, ...basic]).length, 3);
+});
+const APPLE_HEAD = 'Country,Date Played,Hours,Play Duration Milliseconds,Play Count,Track Description\r\n';
+test('Apple Music：次數、UTC 小時、引號欄位、跳過不算、重複匯入不累加', () => {
+  const p = Core.parse(APPLE_HEAD + 'TW,20220103,"5, 6",400000,2,"歌手 - 夜裡的歌, ""版本"" - 續"\r\nTW,20220104,7,1000,0,歌手 - 跳過\r\n');
+  assert.equal(p.length, 2); assert.equal(p[0].a, '歌手'); assert.equal(p[0].n, '夜裡的歌, "版本" - 續');
+  assert.equal(p[0].t, Date.UTC(2022, 0, 3, 5)); assert.equal(p[1].t, Date.UTC(2022, 0, 3, 6));
+  assert.equal(Core.dedupe(p.concat(p)).length, 2);
+});
+test('Apple Music 與 Spotify 合併同一首歌', () => {
+  const d = Core.build([...sp([S('2022-04-22T10:00:00Z', '夜裡的歌', '歌手', 200000)]), ...Core.parse(APPLE_HEAD + 'TW,20210103,5,200000,1,歌手 - 夜里的歌\n', 'apple')]);
+  assert.equal(d.songs.length, 1); assert.equal(d.songs[0].on, 'A'); assert.deepEqual(d.songs[0].n, [1, 0, 0, 1]);
+});
+// 只存不壓縮的最小 ZIP
+function zip(name, data) {
+  const file = Buffer.from(name), local = Buffer.alloc(30), central = Buffer.alloc(46), end = Buffer.alloc(22);
+  local.writeUInt32LE(0x04034b50, 0); local.writeUInt16LE(file.length, 26);
+  central.writeUInt32LE(0x02014b50, 0); central.writeUInt32LE(data.length, 20); central.writeUInt32LE(data.length, 24); central.writeUInt16LE(file.length, 28);
+  end.writeUInt32LE(0x06054b50, 0); end.writeUInt32LE(46 + file.length, 12); end.writeUInt32LE(30 + file.length + data.length, 16);
+  return Buffer.concat([local, file, data, central, file, end]);
+}
+test('Apple 的 ZIP 裡包 ZIP', async () => {
+  let r; const h = Engine.create((m) => { if (m.type === 'result') r = m; });
+  const inner = zip('Apple Music Activity/Apple Music - Play History Daily Tracks.csv', Buffer.from(APPLE_HEAD + 'TW,20210103,5,200000,1,歌手 - 歌\n'));
+  await h({ type: 'add', files: [new File([zip('Apple_Media_Services.zip', inner)], 'apple.zip')] });
+  assert.equal(r.report[0].n, 1); assert.equal(r.data.songs[0].title, '歌');
 });
 test('各語系日期', () => {
   const at = (...a) => new Date(...a).getTime();

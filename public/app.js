@@ -4,7 +4,7 @@
   const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
   const el = (tag, cls, ...kids) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kids.filter((k) => k !== null && k !== undefined && k !== false)); return e; };
   const int = (n) => n.toLocaleString('en-US'), sum = (a) => a.reduce((x, y) => x + y, 0), two = (n) => String(n).padStart(2, '0');
-  const PLAT = { S: 'Spotify', M: 'YouTube Music', Y: 'YouTube' }, NAMES = ['Spotify', 'YouTube Music', 'YouTube'];
+  const PLAT = { S: 'Spotify', M: 'YouTube Music', Y: 'YouTube', A: 'Apple Music' }, NAMES = ['Spotify', 'YouTube Music', 'YouTube', 'Apple Music'], CLASSES = ['', 'm', 'y', 'a'];
   const ymd = (t) => { const d = new Date(t); return `${d.getFullYear()}.${two(d.getMonth() + 1)}.${two(d.getDate())}`; };
   const hm = (t) => { const d = new Date(t); return `${two(d.getHours())}:${two(d.getMinutes())}`; };
   const week = (t) => '星期' + '日一二三四五六'[new Date(t).getDay()];
@@ -58,7 +58,7 @@
   const art = async (s) => (!sample && (await Covers.bitmap(s))) || Covers.placeholder(s);
   function info(s) {
     const n = sum(s.n), h = new Date(s.first).getHours(), d = days(s.first);
-    return { title: s.title, artist: s.artist || '未知歌手', on: PLAT[s.on], date: ymd(s.first), time: `${week(s.first)}　${part(h)} ${hm(s.first)}`, count: n > 1 ? `共播放 ${int(n)} 次` : '共播放 1 次', days: d ? `${int(d)} 天前` : '今天' };
+    return { title: s.title, artist: s.artist || '未知歌手', on: PLAT[s.on], date: ymd(s.first), time: `${week(s.first)}　${part(h)} ${s.on === 'A' ? `${h} 點` : hm(s.first)}`, count: n > 1 ? `共播放 ${int(n)} 次` : '共播放 1 次', days: d ? `${int(d)} 天前` : '今天' };
   }
   function ticket(box, i, s) {
     const stamp = el('span', 'stamp', el('b', '', '初聽'), el('span', '', i.date.slice(2)), el('small', '', i.on.replace('YouTube Music', 'YT Music'))); stamp.setAttribute('aria-hidden', 'true');
@@ -100,7 +100,7 @@
     current = { kind: 'song', s };
     ticket($('#dlg-ticket'), info(s), s); $('#dlg-note').textContent = note(s); $('#share-status').textContent = '';
     const ys = Object.entries(s.y), top = Math.max(...ys.map(([, n]) => sum(n)));
-    const chart = el('div', 'yr', ...ys.map(([y, n]) => el('div', '', el('span', '', y), el('span', 'track', ...n.map((v, i) => { const b = el('i', ['', 'm', 'y'][i]); b.style.width = (v / top) * 100 + '%'; return b; })), el('span', '', `${int(sum(n))} 次`))));
+    const chart = el('div', 'yr', ...ys.map(([y, n]) => el('div', '', el('span', '', y), el('span', 'track', ...n.map((v, i) => { const b = el('i', CLASSES[i]); b.style.width = (v / top) * 100 + '%'; return b; })), el('span', '', `${int(sum(n))} 次`))));
     $('#dlg-years').replaceChildren(el('h3', '', '各年播放次數'), chart);
     $('#dlg-facts').replaceChildren(...s.n.map((n, i) => n && el('span', '', `${NAMES[i]} ${int(n)} 次`)).filter(Boolean), el('span', '', `最近播放 ${ymd(s.last)}`));
     player(s);
@@ -108,7 +108,7 @@
   }
 
   // ---------- 歌曲清單 ----------
-  const played = (s) => { const y = $('#year').value, p = $('#plat').value, n = y ? s.y[y] || [0, 0, 0] : s.n; return p === '' ? sum(n) : n[+p]; };
+  const played = (s) => { const y = $('#year').value, p = $('#plat').value, n = y ? s.y[y] || [0, 0, 0, 0] : s.n; return p === '' ? sum(n) : n[+p]; };
   let mode = store.get('mode') === 'wall' ? 'wall' : 'list';
   const who = (s) => s.artist || '未知歌手';
   function songs() {
@@ -204,17 +204,17 @@
     const r = data.years[year], total = sum(r.n), all = topSongs(year), ts = all.slice(0, 5), ta = topArtists(year), rd = ride(r.hours), mm = Math.max(1, ...r.months.map(sum));
     const fresh = all.filter((x) => new Date(x.s.first).getFullYear() === +year).slice(0, 12), loop = r.loop && data.songs[r.loop.id], one = ts[0];
     const wrap = (cls, ...k) => el('div', 'band ' + cls, el('div', 'wrap', ...k));
-    const months = el('div', 'bars', ...r.months.map((m) => el('div', '', ...[2, 1, 0].map((i) => { const b = el('i', ['', 'm', 'y'][i]); b.style.height = (m[i] / mm) * 100 + '%'; return b; }))));
+    const months = el('div', 'bars', ...r.months.map((m) => el('div', '', ...[3, 2, 1, 0].map((i) => { const b = el('i', CLASSES[i]); b.style.height = (m[i] / mm) * 100 + '%'; return b; }))));
     months.setAttribute('role', 'img'); months.setAttribute('aria-label', '每月播放次數：' + r.months.map((m, i) => `${i + 1} 月 ${sum(m)} 次`).join('，'));
     const share = (cls) => { const b = el('button', 'btn ' + cls, '匯出圖片'), st = el('p', 'status'); b.type = 'button'; st.setAttribute('role', 'status'); b.onclick = () => shareImage(async () => Card.year({ year, total: int(total), ride: rd.name, rideNote: `${rd.pct}% 的播放在${rd.when}`, songs: await Promise.all(ts.map(async (x) => ({ title: x.s.title, artist: who(x.s), art: await art(x.s) }))), fresh: `新歌 ${int(r.fresh)} 首` }), `初聽-${year}.png`, st); return el('div', '', b, st); };
     const collage = el('div', 'collage', ...all.slice(0, 9).map((x) => Covers.tile(x.s, 'sq'))); collage.setAttribute('aria-hidden', 'true');
     const say2 = el('p', 'fine', '選取日期可查看當天的播放次數'); say2.setAttribute('aria-live', 'polite');
     const scroll = el('div', 'cal-box', calendar(year, r.days, say2)); scroll.tabIndex = 0; scroll.setAttribute('role', 'group'); scroll.setAttribute('aria-label', narrow.matches ? '全年日曆' : '全年日曆，可左右捲動');
-    const split = el('div', 'split', ...r.n.map((n, i) => { const b = el('i', ['', 'm', 'y'][i]); b.style.width = (n / total) * 100 + '%'; return b; })); split.setAttribute('aria-hidden', 'true');
-    const key = el('ul', 'key', ...r.n.map((n, i) => n > 0 && el('li', '', el('i', ['', 'm', 'y'][i]), `${NAMES[i]} ${Math.round((n / total) * 100)}%`)));
+    const split = el('div', 'split', ...r.n.map((n, i) => { const b = el('i', CLASSES[i]); b.style.width = (n / total) * 100 + '%'; return b; })); split.setAttribute('aria-hidden', 'true');
+    const key = el('ul', 'key', ...r.n.map((n, i) => n > 0 && el('li', '', el('i', CLASSES[i]), `${NAMES[i]} ${Math.round((n / total) * 100)}%`)));
     const big = one && el('button', 'champ', Covers.tile(one.s, 'lg'), el('span', '', el('small', '', '最常聽的歌曲'), el('b', '', one.s.title), el('span', '', who(one.s)), el('strong', '', `${int(one.n)} 次`))); if (big) { big.type = 'button'; big.onclick = () => open(one.s); }
     $('#recap').replaceChildren(
-      wrap('o poster', el('div', '', el('p', 'yy', year), el('p', 'huge', int(total)), el('p', 'big', `次播放${r.ms ? `，Spotify 共 ${int(Math.round(r.ms / 36e5))} 小時` : ''}`), share('dark')), collage),
+      wrap('o poster', el('div', '', el('p', 'yy', year), el('p', 'huge', int(total)), el('p', 'big', `次播放${r.ms ? `，${[0, 3].filter((i) => r.n[i]).map((i) => NAMES[i]).join(' 與 ')} 共 ${int(Math.round(r.ms / 36e5))} 小時` : ''}`), share('dark')), collage),
       wrap('n ride', el('div', 'pic', sky(rd.i)), el('div', '', el('p', '', '最常聽歌的時段'), el('h2', '', rd.name), el('p', 'big', `${rd.pct}% 的播放在${rd.when}`))),
       wrap('', big, el('div', 'cols', el('section', '', el('h2', '', '其他熱門歌曲'), el('ol', 'rank', ...ts.slice(1).map((x, i) => { const b = el('button', '', el('i', '', String(i + 2)), Covers.tile(x.s), el('span', '', x.s.title, el('small', '', who(x.s))), el('span', '', `${int(x.n)} 次`)); b.type = 'button'; b.onclick = () => open(x.s); return el('li', '', b); }))),
         el('section', '', el('h2', '', '最常聽的歌手'), el('div', 'yr art', ...ta.map((x) => { const b = el('i'); b.style.width = (x.n / ta[0].n) * 100 + '%'; return el('div', '', el('span', '', x.s.artist), el('span', 'track', b), el('span', '', `${int(x.n)} 次`)); }))))),
@@ -251,7 +251,7 @@
     $('#keep-ask').hidden = sample || !!store.get('keep'); $('#keep-top').checked = false; $('#keep-ask-text').textContent = KEEP_ASK;
     $('#songs-sum').textContent = `共 ${int(data.songs.length)} 首歌曲`; today(); mosaic();
     const y = $('#year').value; $('#year').replaceChildren(new Option('全部年份', ''), ...Object.keys(data.years).sort((a, b) => b - a).map((v) => new Option(v + ' 年', v))); $('#year').value = data.years[y] ? y : '';
-    $('#cover').replaceChildren(...['S', 'M', 'Y'].filter((k) => data.sources[k] && data.sources[k].n).map((k) => { const s = data.sources[k]; return el('li', '', `${PLAT[k]}：${ymd(s.from)} 到 ${ymd(s.to)}，${int(s.n)} 次${k === 'S' && !s.full ? '（僅過去一年）' : ''}`); }));
+    $('#cover').replaceChildren(...['S', 'M', 'Y', 'A'].filter((k) => data.sources[k] && data.sources[k].n).map((k) => { const s = data.sources[k]; return el('li', '', `${PLAT[k]}：${ymd(s.from)} 到 ${ymd(s.to)}，${int(s.n)} 次${k === 'S' && !s.full ? '（僅過去一年）' : ''}`); }));
   }
   let lastView = null;
   function route() {

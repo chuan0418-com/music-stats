@@ -25,11 +25,13 @@
     if (/^StreamingHistory(_music)?_?\d*\.json$/i.test(b)) return 'spotify-basic';
     if (/^(watch-history|觀看記錄|观看记录|再生履歴)\.(json|html)$/i.test(b)) return 'youtube';
     if (/YouTube/i.test(path) && /^(My ?Activity|我的活動|我的活动|マイ ?アクティビティ)\.(json|html)$/i.test(b)) return 'activity';
+    if (/^Apple[ _]Music[ _-]+Play History Daily Tracks.*\.csv$/i.test(b)) return 'apple';
     return null;
   }
   // 單獨丟進來、檔名被改過的檔案，用內容判斷
   function sniff(text) {
     const h = text.slice(0, 4000);
+    if (/^[^\n]*Track Description/.test(h) && /^[^\n]*Date Played/.test(h)) return 'apple';
     if (/"ms_played"/.test(h)) return 'spotify';
     if (/"msPlayed"/.test(h) && /"endTime"/.test(h)) return 'spotify-basic';
     if (/"titleUrl"|"header"\s*:\s*"YouTube/.test(h)) return 'activity';
@@ -37,8 +39,10 @@
     return null;
   }
 
+  const SEP = '\u0001';
+
   // ---------- Spotify ----------
-  // 播放紀錄：{t: 開始時間, p: S|B|M|Y, n: 歌名, a: 歌手, ms, id}
+  // 播放紀錄：{t: 開始時間, p: S|B|M|Y|A, n: 歌名, a: 歌手, ms, id}
   function parseSpotify(text) {
     const out = [];
     for (const x of JSON.parse(text)) {
@@ -55,6 +59,49 @@
       if (!x.trackName || x.trackName === 'Unknown Track') continue;
       const end = Date.parse(x.endTime.replace(' ', 'T') + ':00Z'), ms = +x.msPlayed || 0;
       if (Number.isFinite(end)) out.push({ t: end - ms, p: 'B', n: x.trackName, a: x.artistName || '', ms, id: '' });
+    }
+    return out;
+  }
+
+  // ---------- Apple Music ----------
+  function csvRows(text) {
+    const rows = [];
+    let row = [], field = '', quoted = false;
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (quoted) {
+        if (c !== '"') field += c;
+        else if (text[i + 1] === '"') { field += c; i++; }
+        else quoted = false;
+      } else if (c === '"') quoted = true;
+      else if (c === ',') { row.push(field); field = ''; }
+      else if (c === '\n') { row.push(field.replace(/\r$/, '')); rows.push(row); row = []; field = ''; }
+      else field += c;
+    }
+    if (field || row.length) { row.push(field); rows.push(row); }
+    return rows;
+  }
+  // 只讀「每日播放紀錄」：Play Activity 的新版匯出沒有歌手欄位
+  // shortcut: 時間只精確到小時（Hours 欄為 UTC）；需要分秒時再接 Play Activity
+  function parseApple(text) {
+    const [head = [], ...rows] = csvRows(text), column = (name) => head.findIndex((h) => h.trim() === name);
+    const date = column('Date Played'), track = column('Track Description'), duration = column('Play Duration Milliseconds'), count = column('Play Count'), hour = column('Hours');
+    if (date < 0 || track < 0 || duration < 0) throw new Error('Apple Music 的欄位與預期不同，無法讀取');
+    const out = [], seen = new Map();
+    for (const row of rows) {
+      const day = /^(\d{4})-?(\d\d)-?(\d\d)/.exec(row[date] || ''), description = (row[track] || '').trim();
+      const times = count < 0 ? 1 : Math.floor(+row[count] || 0);
+      if (!day || !description || times < 1) continue;
+      const cut = description.indexOf(' - '), a = cut < 0 ? '' : description.slice(0, cut).trim(), n = cut < 0 ? description : description.slice(cut + 3).trim();
+      const hours = String(row[hour] || '').split(',').filter((h) => h.trim()).map(Number).filter((h) => h >= 0 && h <= 23);
+      const ms = Math.round((+row[duration] || 0) / times), [, year, month, dayOfMonth] = day.map(Number);
+      for (let i = 0; i < times; i++) {
+        const base = hours.length ? Date.UTC(year, month - 1, dayOfMonth, hours[i % hours.length]) : new Date(year, month - 1, dayOfMonth, 12).getTime();
+        // 同一小時的多次播放各差一秒；重複匯入同一份檔案時會得到同樣的時間，可以去重複
+        const key = base + SEP + n + SEP + a, index = seen.get(key) || 0;
+        seen.set(key, index + 1);
+        out.push({ t: base + index * 1000, p: 'A', n, a, ms, id: '' });
+      }
     }
     return out;
   }
@@ -123,6 +170,7 @@
     kind = kind || sniff(text);
     if (kind === 'spotify') return parseSpotify(text);
     if (kind === 'spotify-basic') return parseSpotifyBasic(text);
+    if (kind === 'apple') return parseApple(text);
     if (kind === 'youtube' || kind === 'activity') {
       const strict = kind === 'activity';
       return /^\s*\[/.test(text) ? parseYTJson(text, strict) : parseYTHtml(text, strict);
@@ -132,10 +180,11 @@
 
   // ---------- 去除重複 ----------
   function dedupe(plays) {
-    const out = [], yt = new Map(), sp = new Map();
+    const out = [], yt = new Map(), sp = new Map(), apple = new Set();
     let from = Infinity, to = -Infinity;
     for (const p of plays) if (p.p === 'S') { if (p.t < from) from = p.t; if (p.t > to) to = p.t; }
     for (const p of plays) {
+      if (p.p === 'A') { const k = p.t + SEP + p.n + SEP + p.a; if (!apple.has(k)) { apple.add(k); out.push(p); } continue; }
       if (p.p === 'S' || p.p === 'B') {
         if (p.p === 'B' && p.t >= from && p.t <= to) continue; // 完整版涵蓋的期間以完整版為準
         const k = norm(p.n) + '|' + p.ms; if (!sp.has(k)) sp.set(k, []); sp.get(k).push(p); continue; }
@@ -157,7 +206,7 @@
   }
 
   // ---------- 合併同一首歌 ----------
-  const SEP = '\u0001', MIN_MS = 30000;
+  const MIN_MS = 30000;
   const isTopic = (a) => / - Topic$/.test(a);
   const artistOf = (p) => p.a.replace(/ - Topic$/, '').trim();
   const LOOKS_MUSIC = /official\s*(music\s*)?(video|audio|mv)|\bM\/?V\b|lyrics?\b|歌詞|歌词|主題曲|主题曲/i;
@@ -170,7 +219,7 @@
     const canon = new Map(), other = new Map();
     for (const p of plays) {
       if (!p.n) continue;
-      const a = artistOf(p), k = keyOf(p.n, a), clean = p.p === 'S' || p.p === 'B' || (isTopic(p.a) && a !== 'Release');
+      const a = artistOf(p), k = keyOf(p.n, a), clean = p.p === 'S' || p.p === 'B' || p.p === 'A' || (isTopic(p.a) && a !== 'Release');
       if (clean) { if (!canon.has(k)) canon.set(k, { n: p.n, a, sp: p.p === 'S' || p.p === 'B' }); else if (p.p === 'S' && !canon.get(k).sp) canon.set(k, { n: p.n, a, sp: true }); }
       else if (!other.has(k)) other.set(k, { n: p.n, a, music: false });
       if (!clean && (p.p === 'M' || ytm.has(p.id) || isTopic(p.a) || LOOKS_MUSIC.test(p.n))) other.get(k).music = true;
@@ -208,18 +257,18 @@
   }
 
   // ---------- 統計 ----------
-  const IDX = { S: 0, B: 0, M: 1, Y: 2 };
+  const IDX = { S: 0, B: 0, M: 1, Y: 2, A: 3 };
   function build(raw) {
     const plays = dedupe(raw), g = groupSongs(plays), songs = new Map(), years = {}, sources = {}, dayAll = new Map(), daySong = new Map();
     for (const p of plays) {
       const src = p.p === 'B' ? 'S' : p.p, s = sources[src] || (sources[src] = { from: p.t, to: p.t, n: 0, full: false });
       s.to = p.t; if (p.p === 'S') s.full = true;
-      if (src === 'S' && p.ms < MIN_MS) continue;
+      if ((src === 'S' || src === 'A') && p.ms < MIN_MS) continue;
       const k = g.of(p);
       if (!k && p.p !== 'M') continue; // 一般 YouTube 影片，不是音樂
       s.n++;
       const d = new Date(p.t), yr = d.getFullYear(), i = IDX[p.p];
-      const y = years[yr] || (years[yr] = { n: [0, 0, 0], ms: 0, months: Array.from({ length: 12 }, () => [0, 0, 0]), hours: Array(24).fill(0), days: {}, fresh: 0 });
+      const y = years[yr] || (years[yr] = { n: [0, 0, 0, 0], ms: 0, months: Array.from({ length: 12 }, () => [0, 0, 0, 0]), hours: Array(24).fill(0), days: {}, fresh: 0 });
       y.n[i]++; y.ms += p.ms; y.months[d.getMonth()][i]++; y.hours[d.getHours()]++;
       const day = new Date(yr, d.getMonth(), d.getDate()).getTime();
       y.days[day] = (y.days[day] || 0) + 1;
@@ -228,15 +277,15 @@
       let o = songs.get(k);
       if (!o) {
         const v = g.info(k);
-        o = { id: songs.size, title: v.n, artist: v.a === 'Release' ? '' : v.a, first: p.t, on: src, basic: p.p === 'B', last: p.t, n: [0, 0, 0], ms: 0, y: {}, cover: { t: '', s: '', v: '' }, q: new Set() };
+        o = { id: songs.size, title: v.n, artist: v.a === 'Release' ? '' : v.a, first: p.t, on: src, basic: p.p === 'B', last: p.t, n: [0, 0, 0, 0], ms: 0, y: {}, cover: { t: '', s: '', v: '' }, q: new Set() };
         songs.set(k, o); y.fresh++;
       }
       // 封面線索：t＝官方音源影片、s＝Spotify 歌曲、v＝其他影片
       const c = o.cover;
       if (p.p === 'S') { const m = /^spotify:track:([A-Za-z0-9]{22})$/.exec(p.id); if (m && !c.s) c.s = m[1]; }
-      else if (p.p !== 'B' && /^[\w-]{11}$/.test(p.id)) { if (isTopic(p.a)) c.t = c.t || p.id; else c.v = c.v || p.id; }
+      else if (p.p !== 'B' && p.p !== 'A' && /^[\w-]{11}$/.test(p.id)) { if (isTopic(p.a)) c.t = c.t || p.id; else c.v = c.v || p.id; }
       o.q.add(norm(p.n) + SEP + norm(artistOf(p)));
-      o.last = p.t; o.n[i]++; o.ms += p.ms; (o.y[yr] = o.y[yr] || [0, 0, 0])[i]++;
+      o.last = p.t; o.n[i]++; o.ms += p.ms; (o.y[yr] = o.y[yr] || [0, 0, 0, 0])[i]++;
       const ds = day + '|' + o.id; daySong.set(ds, (daySong.get(ds) || 0) + 1);
     }
     for (const [day, n] of dayAll) { const y = years[new Date(day).getFullYear()]; if (!y.top || n > y.top.n) y.top = { day, n }; }
