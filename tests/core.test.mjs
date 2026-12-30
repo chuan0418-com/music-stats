@@ -98,3 +98,9 @@ test('播放器優先用 YouTube，格式不對的 ID 不嵌入', () => {
   assert.match(Core.embed({ t: '', v: '', s: spotify }, true).src, /open\.spotify\.com\/embed\/track\//);
   assert.equal(Core.embed({ t: '', v: '"><x', s: '../x' }, true), null);
 });
+
+test('YouTube 播放器附 Spotify 備用', () => {
+  const youtube = 'abcdefghijk', spotify = 'A'.repeat(22);
+  assert.match(Core.embed({ t: youtube, v: '', s: spotify }, true).fallback.src, /open\.spotify\.com/);
+  assert.equal(Core.embed({ t: youtube, v: '', s: '' }, true).fallback, null);
+});

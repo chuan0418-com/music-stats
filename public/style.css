@@ -268,3 +268,4 @@ dialog .track{background:#0000001f}dialog .track i{background:var(--dark)}dialog
 .sample-bar .btn.dark{background:var(--dark);border-color:var(--dark);color:#fff}.sample-bar :focus-visible{outline-color:var(--dark)}
 /* 歌曲播放器 */
 #dlg-player iframe{display:block;width:100%;border:0;border-radius:12px;margin-bottom:4px}
+#dlg-player{display:grid;align-content:center}

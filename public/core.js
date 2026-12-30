@@ -272,9 +272,10 @@
   // 點開歌曲時嵌入的官方播放器。ID 來自匯出檔，格式不對就不嵌
   function embed(cover, autoplay) {
     const youtube = [cover.t, cover.v].find((id) => /^[\w-]{11}$/.test(id));
-    if (youtube) return { src: `https://www.youtube-nocookie.com/embed/${youtube}?playsinline=1${autoplay ? '&autoplay=1' : ''}`, height: 200, canAutoplay: true };
-    if (/^[A-Za-z0-9]{22}$/.test(cover.s)) return { src: `https://open.spotify.com/embed/track/${cover.s}`, height: 152 };
-    return null;
+    const spotify = /^[A-Za-z0-9]{22}$/.test(cover.s) ? { src: `https://open.spotify.com/embed/track/${cover.s}`, height: 152 } : null;
+    // enablejsapi：播不了的時候播放器才會回報，可以換成 Spotify
+    if (youtube) return { src: `https://www.youtube-nocookie.com/embed/${youtube}?playsinline=1&enablejsapi=1${autoplay ? '&autoplay=1' : ''}`, height: 200, canAutoplay: true, fallback: spotify };
+    return spotify;
   }
 
   root.Core = { embed, onThisDay, anniversary, norm, fold, variant, kindOf, sniff, parse, parseDate, dedupe, build, MIN_MS };

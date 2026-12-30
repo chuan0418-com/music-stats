@@ -73,14 +73,29 @@
     return out.join('');
   }
   // 範例歌曲是虛構的，不嵌播放器
-  function player(s) {
-    const found = sample ? null : Core.embed(s.cover, $('#autoplay').checked);
-    $('#autoplay-row').hidden = !(found && found.canAutoplay); // Spotify 的播放器只能手動按
-    if (!found) return $('#dlg-player').replaceChildren();
+  const YOUTUBE = 'https://www.youtube-nocookie.com';
+  let spare = null; // 目前的 YouTube 播放器播不了時要換上的 Spotify
+  function frameFor(s, found) {
     const frame = el('iframe'); frame.title = `播放 ${s.title}`; frame.height = found.height;
     frame.allow = 'autoplay; encrypted-media'; frame.referrerPolicy = 'strict-origin-when-cross-origin'; frame.src = found.src;
-    $('#dlg-player').replaceChildren(frame);
+    return frame;
   }
+  function player(s) {
+    const found = sample ? null : Core.embed(s.cover, $('#autoplay').checked), box = $('#dlg-player');
+    $('#autoplay-row').hidden = !(found && found.canAutoplay); // Spotify 的播放器只能手動按
+    spare = null; box.style.minHeight = '';
+    if (!found) return box.replaceChildren();
+    const frame = frameFor(s, found); box.replaceChildren(frame);
+    if (!found.fallback) return;
+    spare = { frame, swap: () => { box.style.minHeight = `${found.height}px`; box.replaceChildren(frameFor(s, found.fallback)); } };
+    // 先打招呼，播放器之後才會把錯誤傳回來
+    frame.addEventListener('load', () => { for (const m of [{ event: 'listening', id: 1 }, { event: 'command', func: 'addEventListener', args: ['onError'] }]) frame.contentWindow.postMessage(JSON.stringify(m), YOUTUBE); });
+  }
+  addEventListener('message', (e) => {
+    if (!spare || e.origin !== YOUTUBE || e.source !== spare.frame.contentWindow) return;
+    let m; try { m = JSON.parse(e.data); } catch { return; }
+    if (m && m.event === 'onError') { const { swap } = spare; spare = null; swap(); }
+  });
   function open(s) {
     current = { kind: 'song', s };
     ticket($('#dlg-ticket'), info(s), s); $('#dlg-note').textContent = note(s); $('#share-status').textContent = '';
