@@ -109,7 +109,7 @@
     const ys = Object.entries(s.y), top = Math.max(...ys.map(([, n]) => sum(n)));
     const chart = el('div', 'yr', ...ys.map(([y, n]) => el('div', '', el('span', '', y), el('span', 'track', ...n.map((v, i) => { const b = el('i', CLASSES[i]); b.style.width = (v / top) * 100 + '%'; return b; })), el('span', '', `${int(sum(n))} 次`))));
     $('#dlg-years').replaceChildren(el('h3', '', '各年播放次數'), chart);
-    $('#dlg-facts').replaceChildren(...s.n.map((n, i) => n && el('span', '', `${NAMES[i]} ${int(n)} 次`)).filter(Boolean), ...(s.ms ? [el('span', '', `聆聽 ${span(s.ms)}${s.n[1] || s.n[2] ? '（不含 YouTube）' : ''}`)] : []), el('span', '', `最近播放 ${ymd(s.last)}`));
+    $('#dlg-facts').replaceChildren(...s.n.map((n, i) => n && el('span', '', el('i', CLASSES[i]), `${NAMES[i]} ${int(n)} 次`)).filter(Boolean), ...(s.ms ? [el('span', '', `聆聽 ${span(s.ms)}${s.n[1] || s.n[2] ? '（不含 YouTube）' : ''}`)] : []), el('span', '', `最近播放 ${ymd(s.last)}`));
     player(s);
     $('#dlg').showModal(); $('#dlg').scrollTop = 0;
   }
@@ -221,7 +221,7 @@
     const say2 = el('p', 'fine', '選取日期可查看當天的播放次數'); say2.setAttribute('aria-live', 'polite');
     const scroll = el('div', 'cal-box', calendar(year, r.days, say2)); scroll.tabIndex = 0; scroll.setAttribute('role', 'group'); scroll.setAttribute('aria-label', narrow.matches ? '全年日曆' : '全年日曆，可左右捲動');
     const split = el('div', 'split', ...r.n.map((n, i) => { const b = el('i', CLASSES[i]); b.style.width = (n / total) * 100 + '%'; return b; })); split.setAttribute('aria-hidden', 'true');
-    const key = el('ul', 'key', ...r.n.map((n, i) => n > 0 && el('li', '', el('i', CLASSES[i]), `${NAMES[i]} ${Math.round((n / total) * 100)}%`)));
+    const key = el('ul', 'key', ...r.n.map((n, i) => n > 0 && el('li', '', el('i', CLASSES[i]), `${NAMES[i]} ${Math.round((n / total) * 100) || '<1'}%`)));
     const big = one && el('button', 'champ', Covers.tile(one.s, 'lg'), el('span', '', el('small', '', '最常聽的歌曲'), el('b', '', one.s.title), el('span', '', who(one.s)), el('strong', '', `${int(one.n)} 次`))); if (big) { big.type = 'button'; big.onclick = () => open(one.s); }
     $('#recap').replaceChildren(
       wrap('o poster', el('div', '', el('p', 'yy', year), el('p', 'huge', int(total)), el('p', 'big', `次播放${r.ms ? `，${[0, 3].filter((i) => r.n[i]).map((i) => NAMES[i]).join(' 與 ')} 共 ${int(Math.round(r.ms / 36e5))} 小時` : ''}`), share('dark')), collage),
@@ -229,7 +229,7 @@
       wrap('', big, el('div', 'cols', el('section', '', el('h2', '', '其他熱門歌曲'), el('ol', 'rank', ...ts.slice(1).map((x, i) => { const b = el('button', '', el('i', '', String(i + 2)), Covers.tile(x.s), el('span', '', x.s.title, el('small', '', who(x.s))), el('span', '', `${int(x.n)} 次`)); b.type = 'button'; b.onclick = () => open(x.s); return el('li', '', b); }))),
         el('section', '', el('h2', '', '最常聽的歌手'), el('div', 'yr art', ...ta.map((x) => { const b = el('i'); b.style.width = (x.n / ta[0].n) * 100 + '%'; return el('div', '', el('span', '', x.s.artist), el('span', 'track', b), el('span', '', `${int(x.n)} 次`)); }))))),
       wrap('s', el('h2', '', `全年有 ${int(Object.keys(r.days).length)} 天的播放紀錄`), scroll, say2, el('div', 'cols facts2', el('div', '', el('small', '', '播放次數最多的一天'), el('b', '', ymd(r.top.day)), el('span', '', `${int(r.top.n)} 次播放`)), loop && r.loop.n > 2 && el('div', '', el('small', '', '單日播放最多的歌曲'), el('b', '', loop.title), el('span', '', `${ymd(r.loop.day)}，${int(r.loop.n)} 次`)))),
-      wrap('', el('div', 'cols', el('section', '', el('h2', '', '每月播放次數'), months, el('div', 'axis', el('span', '', '1 月'), el('span', '', '6 月'), el('span', '', '12 月')), split, key), el('section', '', el('h2', '', '聆聽時段'), clock(r.hours)))),
+      wrap('', el('div', 'cols', el('section', '', el('h2', '', '每月播放次數'), key, months, el('div', 'axis', el('span', '', '1 月'), el('span', '', '6 月'), el('span', '', '12 月')), split), el('section', '', el('h2', '', '聆聽時段'), clock(r.hours)))),
       ...(fresh.length ? [wrap('b', el('h2', '', `${year} 年第一次聽到的歌曲（${int(r.fresh)} 首）`), el('p', '', '依播放次數排序'), (() => { const d = el('div', 'strip', ...fresh.map((x) => mini(x.s, ymd(x.s.first).slice(5)))); d.tabIndex = 0; d.setAttribute('role', 'group'); d.setAttribute('aria-label', '第一次聽到的歌曲'); return d; })())] : []),
       wrap('last', el('h2', '', `匯出 ${year} 年度回顧`), share('dark')));
   }
