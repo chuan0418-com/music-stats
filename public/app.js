@@ -253,7 +253,8 @@
   const DEMO = [['青い自転車', '水無瀬アオ', 'YouTube Music', '2024.02.18', '星期日　下午 16:07', 67], ['巷口第七盞燈', '林時雨', 'Spotify', '2022.11.30', '星期三　凌晨 01:12', 208], ['末班車還沒來', '晚風便利店', 'YouTube', '2021.10.03', '星期日　晚上 21:33', 164]];
   $$('.fan .ticket').forEach((b, i) => { const [title, artist, on, date, time, n] = DEMO[i]; ticket(b, { title, artist, on, date, time, count: `共播放 ${n} 次`, days: '範例' }); });
   $('#demo-day').textContent = ymd(Date.now()).slice(5); $('#demo-year').textContent = new Date().getFullYear();
-  $('#demo-wall').append(...['晚', '林', '青', '雨', 'P', '貓', '海', '月', 'N', '夏', '船', '慢'].map((title) => Covers.tile({ id: 'd' + title, title, cover: {} }, 'sq')));
+  // 人像、風景、物件、動物、抽象交錯，各用不同配色
+  $('#demo-wall').append(...[3, 14, 29, 42, 17, 0, 53, 32, 48, 41, 15, 11].map((n, i) => Covers.tile({ id: 'd' + i, title: '', art: n + 256 * ((i * 5) % 16), cover: {} }, 'sq')));
   route();
   if (store.get('keep')) { $('#keep').checked = true; send({ type: 'load' }); }
 })();

@@ -75,3 +75,9 @@ test('ZIP 內紀錄檔讀不到時，只顯示錯誤，不另外報「已讀取 
   await h({ type: 'add', files: [new File([local, name, body, dir, name, end], 'a.zip')] });
   assert.equal(r.report.length, 1); assert.ok(r.report[0].error);
 });
+test('佔位圖至少 50 種，每一種都能產生', () => {
+  (0, eval)(fs.readFileSync(new URL('../public/art.js', import.meta.url), 'utf8'));
+  const all = Array.from({ length: Art.count }, (_, i) => Art.svg(i));
+  assert.ok(Art.count >= 50); assert.equal(new Set(all).size, Art.count);
+  for (const s of all) assert.doesNotMatch(s, /undefined|NaN|\[object/);
+});

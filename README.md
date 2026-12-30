@@ -27,6 +27,7 @@ npm run deploy   # 部署到 Cloudflare Pages，第一次會要求登入
 | `public/guide.js` | 匯出教學的步驟、示意畫面與轉場，改文字在 `GUIDES` |
 | `public/guide-data.js` | Google 匯出頁的產品、格式與內容選項清單 |
 | `public/covers.js` | 專輯封面 |
+| `public/art.js` | 沒有封面時的佔位圖 |
 | `public/card.js` | 分享圖，9:16（1080×1920） |
 | `public/sample.js` | 虛構的範例資料 |
 | `public/t2s.js` | 繁簡對照，只用於比對（OpenCC，Apache-2.0） |
@@ -53,7 +54,7 @@ npm run deploy   # 部署到 Cloudflare Pages，第一次會要求登入
 2. Spotify 公開的 oEmbed 端點
 3. 一般 YouTube 影片的縮圖
 
-都拿不到時顯示依歌名產生的幾何佔位圖。Spotify 基本版匯出沒有歌曲 ID，只能靠 YouTube 的紀錄補。
+都拿不到時顯示依歌名固定挑選的佔位圖（`art.js`，人像、風景、物件、動物、抽象）。Spotify 基本版匯出沒有歌曲 ID，只能靠 YouTube 的紀錄補。
 
 ## 聆聽時段
 
