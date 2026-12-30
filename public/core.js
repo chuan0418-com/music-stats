@@ -257,5 +257,17 @@
     return best;
   }
 
-  root.Core = { anniversary, norm, fold, variant, kindOf, sniff, parse, parseDate, dedupe, build, MIN_MS };
+  // 往年今日：當天沒有就放寬到前後三天，再沒有就取日期最接近的
+  function onThisDay(songs, now) {
+    const year = new Date(now).getFullYear();
+    // 今年才第一次聽到的歌，只有剛好跨年前後三天才算「往年」
+    const all = songs.map((s) => ({ s, a: anniversary(s.first, now) })).filter((r) => r.a && (r.a.off <= 3 || new Date(r.s.first).getFullYear() < year));
+    const off = all.reduce((least, r) => Math.min(least, r.a.off), Infinity);
+    const kind = off === 0 ? 'day' : off <= 3 ? 'near' : all.length ? 'closest' : 'none';
+    const limit = kind === 'near' ? 3 : off;
+    const plays = (r) => r.s.n.reduce((total, n) => total + n, 0);
+    return { kind, list: all.filter((r) => r.a.off <= limit).sort((a, b) => plays(b) - plays(a)).slice(0, 12) };
+  }
+
+  root.Core = { onThisDay, anniversary, norm, fold, variant, kindOf, sniff, parse, parseDate, dedupe, build, MIN_MS };
 })(typeof self !== 'undefined' ? self : globalThis);

@@ -102,12 +102,10 @@
     $('#more').hidden = list.length <= shown;
   }
   const mini = (s, sub) => { const b = el('button', 'mini', Covers.tile(s), el('b', '', s.title), el('span', '', sub)); b.type = 'button'; b.onclick = () => open(s); return b; };
-  // 往年今日：同月同日沒有的話，放寬到前後三天
   function today() {
-    const near = data.songs.map((s) => ({ s, a: Core.anniversary(s.first, Date.now()) })).filter((r) => r.a && r.a.off <= 3), hit = near.filter((r) => !r.a.off), use = (hit.length ? hit : near).sort((a, b) => sum(b.s.n) - sum(a.s.n)).slice(0, 12);
-    $('#today').hidden = !use.length;
-    $('#today-when').textContent = hit.length ? '往年今日' : '往年此時'; $('#today-n').textContent = `${use.length} 首`;
-    $('#today-l').replaceChildren(...use.map(({ s, a }) => mini(s, `${a.ago} 年前・${ymd(s.first).slice(5)}`)));
+    const { kind, list } = Core.onThisDay(data.songs, Date.now());
+    $('#today-when').textContent = { day: '往年今日', near: '往年此時', closest: '最接近今天', none: '往年今日' }[kind]; $('#today-n').textContent = `${list.length} 首`;
+    $('#today-l').replaceChildren(...(list.length ? list.map(({ s, a }) => mini(s, `${a.ago} 年前・${ymd(s.first).slice(5)}`)) : [el('p', 'fine', '紀錄滿一年後會顯示在這裡')]));
   }
   // 往年今日在手機上預設收合，寬畫面固定展開
   const narrow = matchMedia('(max-width:560px)');

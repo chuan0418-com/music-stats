@@ -81,3 +81,12 @@ test('佔位圖至少 50 種，每一種都能產生', () => {
   assert.ok(Art.count >= 50); assert.equal(new Set(all).size, Art.count);
   for (const s of all) assert.doesNotMatch(s, /undefined|NaN|\[object/);
 });
+
+test('往年今日沒有相近日期時改列最接近的', () => {
+  const song = (first) => ({ first: +new Date(first), n: [1, 0, 0] }), now = +new Date(2027, 0, 1);
+  assert.equal(Core.onThisDay([song('2024-01-01T12:00')], now).kind, 'day');
+  assert.equal(Core.onThisDay([song('2024-01-03T12:00')], now).kind, 'near');
+  const far = Core.onThisDay([song('2024-03-01T12:00'), song('2024-06-01T12:00')], now);
+  assert.equal(far.kind, 'closest'); assert.equal(far.list.length, 1);
+  assert.equal(Core.onThisDay([song('2027-01-01T08:00')], now).kind, 'none');
+});
