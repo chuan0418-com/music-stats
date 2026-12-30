@@ -242,8 +242,13 @@
       if (matchMedia('(pointer:coarse)').matches && navigator.canShare && navigator.canShare({ files: [file] })) {
         try { await navigator.share({ files: [file] }); status.textContent = ''; return; } catch (e) { if (e.name === 'AbortError') { status.textContent = ''; return; } }
       }
-      save(blob, name); status.textContent = '圖片已下載';
+      await preview(blob, name); status.textContent = '';
     } catch { status.textContent = '圖片產生失敗，請再試一次'; }
+  }
+  // LINE、IG 等 App 內的瀏覽器會忽略程式下載，所以先把圖放到畫面上讓人長按儲存；data: 網址在這些瀏覽器比 blob: 可靠
+  async function preview(blob, name) {
+    const url = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(blob); });
+    $('#shot-img').src = url; $('#shot-save').onclick = () => save(blob, name); $('#shot').showModal();
   }
   function save(blob, name) { const a = el('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); }
   function ics() {
@@ -296,6 +301,7 @@
   $('#wipe').addEventListener('close', () => { if ($('#wipe').returnValue !== 'clear') return; store.set('keep', null); $('#keep').checked = false; send({ type: 'forget' }); send({ type: 'reset' }); });
   $('#share').onclick = () => { const s = current.s, i = info(s); if ($('#hide-time').checked) i.time = week(s.first); shareImage(async () => Card.ticket({ ...i, art: await art(s) }), `初聽-${s.title.replace(/[^\p{L}\p{N}]+/gu, '-').slice(0, 40)}.png`, $('#share-status')); };
   $('#dlg').addEventListener('click', (e) => { if (e.target === $('#dlg')) $('#dlg').close(); });
+  $('#shot').addEventListener('click', (e) => { if (e.target === $('#shot')) $('#shot').close(); });
   $('#autoplay').checked = store.get('autoplay') !== '0';
   $('#autoplay').addEventListener('change', (e) => store.set('autoplay', e.target.checked ? null : '0'));
   $('#dlg').addEventListener('close', () => $('#dlg-player').replaceChildren()); // 關掉彈窗就停止播放
